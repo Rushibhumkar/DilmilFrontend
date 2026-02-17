@@ -14,6 +14,7 @@ import Toast from 'react-native-toast-notifications';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { myConsole } from '../utils/myConsole';
 
 const API_BASE_URL = `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1`;
 
@@ -68,7 +69,7 @@ const ForgotPasswordScreen = () => {
       const response = await axios.post(`${API_BASE_URL}/users/forgot-password`, {
         userEmail: email
       });
-
+myConsole('responseforgetpasss',response)
       if (response.data?.status) {
         toastRef.current?.show(response.data.msg || 'OTP sent successfully', { type: 'success' });
 

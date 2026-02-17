@@ -1,40 +1,46 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text } from "react-native";
 import { useRouter } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getData } from "./hooks/useAsyncStorage";
 import { useDispatch } from "react-redux";
 import { login } from "./Redux/authSlice";
 
 export default function App() {
   const dispatch = useDispatch();
   const router = useRouter();
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const _retrieveAuth = async () => {
       try {
-        const IsAuthenticated = await AsyncStorage.getItem("Authenticated");
-        const User = await AsyncStorage.getItem("User");
+        const IsAuthenticated = await getData("Authenticated");
+        const User = await getData("User");
 
-        if (IsAuthenticated !== null && User !== null) {
-          // Dispatch user data if needed
-          // dispatch(login(JSON.parse(User)));
-
+        if (IsAuthenticated && User) {
+          const parsedUser = JSON.parse(User);
+          dispatch(login(parsedUser));
           router.replace("./pages/home");
         } else {
           router.replace("./pages/login");
         }
-        console.log("IsAuthenticated", IsAuthenticated);
       } catch (error) {
-        console.log(error);
+        console.log("Auth check failed:", error);
+        router.replace("./pages/login");
+      } finally {
+        setLoading(false);
       }
     };
 
     _retrieveAuth();
   }, []);
 
-  return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text>Loading...</Text>
-    </View>
-  );
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
+
+  return null; // Router will handle navigation
 }

@@ -1,27 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
   Modal,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator
-} from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import axios from 'axios';
-import { useToast } from 'react-native-toast-notifications'; // make sure you wrap your app with ToastProvider
+  ActivityIndicator,
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useToast } from "react-native-toast-notifications";
+import { useDispatch } from "react-redux";
+import { requestRefresh, updateFromTransaction } from "../Redux/coinSlice";
+import { sendCoins } from "../api/coinApi";
+import { useQueryClient } from "@tanstack/react-query";
 
-const GiftCoinPopup = ({ visible, onClose, receiverId }) => {
+const GiftCoinPopup = ({ visible, onClose, receiverId, onSuccess, onSend }) => {
+  const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   const [selectedAmount, setSelectedAmount] = useState(null);
   const [loading, setLoading] = useState(false);
   const toast = useToast();
   const coinOptions = [3, 5, 10, 20, 30, 50];
 
   useEffect(() => {
-  if (visible) {
-    setSelectedAmount(null); 
-  }
-}, [visible]);
+    if (visible) {
+      setSelectedAmount(null);
+    }
+  }, [visible]);
 
   const handleSend = async () => {
     if (!selectedAmount) return;
@@ -29,93 +34,48 @@ const GiftCoinPopup = ({ visible, onClose, receiverId }) => {
     try {
       setLoading(true);
 
-      if (selectedAmount <= 0) {
-        toast.show('Please select a valid coin amount', {
-          type: 'danger',
-          placement: 'top',
-        });
+      const userDataString = await AsyncStorage.getItem("User");
+      if (!userDataString) {
+        toast.show("User not logged in", { type: "danger" });
         return;
       }
 
-      const user = await AsyncStorage.getItem("User");
-      if (!user) {
-        toast.show('User session expired', {
-          type: 'danger',
-          placement: 'top',
-        });
+      const userData = JSON.parse(userDataString);
+      if (!userData?.userID) {
+        toast.show("User not logged in", { type: "danger" });
         return;
       }
 
-      const senderId = JSON.parse(user).userID;
+      const payload = {
+        senderId: userData.userID,
+        receiverId,
+        count: selectedAmount,
+      };
 
-      if (senderId === receiverId) {
-        toast.show('Cannot send coins to yourself', {
-          type: 'danger',
-          placement: 'top',
-        });
-        return;
-      }
+      const result = await sendCoins(payload);
 
-      const response = await axios.post(
-        `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/coins/send-coin`,
-        {
-          senderId,
-          receiverId,
-          count: selectedAmount,
-        },
-        {
-          timeout: 10000,
-          headers: { 'Content-Type': 'application/json' },
+      if (result?.status) {
+        toast.show("Coins sent successfully!", { type: "success" });
+        dispatch(updateFromTransaction(result));
+        dispatch(requestRefresh());
+        queryClient.invalidateQueries({ queryKey: ["user-total-coins"] });
+
+        // ✅ Call parent callback
+        if (typeof onSuccess === "function") {
+          onSuccess({ amount: selectedAmount, result });
         }
-      );
 
-      if (response.data.status) {
-        toast.show(`${selectedAmount} coins sent successfully!`, {
-          type: 'success',
-          placement: 'top',
-        });
-        setSelectedAmount(null);
+        // ✅ Call onSend if provided
+        if (typeof onSend === "function") {
+          onSend({ amount: selectedAmount, result });
+        }
+
         onClose();
       } else {
-        throw new Error(response.data.msg || "Failed to send coins");
+        toast.show(result?.msg || "Failed to send coins", { type: "danger" });
       }
-
     } catch (error) {
-      console.error("Error sending coins:", error);
-
-      let errorMessage = "Failed to send coins";
-
-      if (error.response) {
-        switch (error.response.status) {
-          case 400:
-            errorMessage = error.response.data?.message || "Invalid request";
-            break;
-          case 401:
-            errorMessage = "Session expired - please login again";
-            break;
-          case 403:
-            errorMessage = "Not enough coins to send";
-            break;
-          case 404:
-            errorMessage = "Recipient not found";
-            break;
-          case 500:
-            errorMessage = "Server error - please try again later";
-            break;
-          default:
-            errorMessage = error.response.data?.message || "Request failed";
-        }
-      } else if (error.request) {
-        errorMessage = "Network error - please check your connection";
-      } else if (error.message.includes('timeout')) {
-        errorMessage = "Request timed out - please try again";
-      }
-
-      toast.show(errorMessage, {
-        type: 'danger',
-        placement: 'top',
-      });
-
+      toast.show(error?.message || "Error sending coins", { type: "danger" });
     } finally {
       setLoading(false);
     }
@@ -150,8 +110,9 @@ const GiftCoinPopup = ({ visible, onClose, receiverId }) => {
             <TouchableOpacity
               style={[
                 styles.sendButton,
-                !selectedAmount && styles.disabledButton,
+                (!selectedAmount || loading) && styles.disabledButton,
               ]}
+              e
               onPress={handleSend}
               disabled={!selectedAmount || loading}
             >
@@ -171,78 +132,78 @@ const GiftCoinPopup = ({ visible, onClose, receiverId }) => {
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   popupContainer: {
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 15,
     padding: 20,
-    width: '80%',
+    width: "80%",
   },
   title: {
     fontSize: 20,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
     marginBottom: 5,
   },
   subtitle: {
     fontSize: 16,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: 20,
-    color: '#666',
+    color: "#666",
   },
   coinOptions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
     marginBottom: 20,
   },
   coinButton: {
-    width: '30%',
+    width: "30%",
     padding: 8,
     marginVertical: 5,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: "#f0f0f0",
     borderRadius: 8,
-    alignItems: 'center',
+    alignItems: "center",
   },
   selectedCoinButton: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     borderWidth: 1,
-    borderColor: '#fe2146',
+    borderColor: "#fe2146",
   },
   coinText: {
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   buttonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   cancelButton: {
-    backgroundColor: '#fe2146',
+    backgroundColor: "#fe2146",
     padding: 12,
     borderRadius: 8,
     flex: 1,
     borderWidth: 1,
     marginRight: 10,
-    alignItems: 'center',
-    borderColor: '#fe2146',
+    alignItems: "center",
+    borderColor: "#fe2146",
   },
   sendButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: "#4CAF50",
     padding: 12,
     borderRadius: 8,
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
   },
   disabledButton: {
-    backgroundColor: '#cccccc',
+    backgroundColor: "#cccccc",
   },
   buttonText: {
-    color: 'white',
-    fontWeight: 'bold',
+    color: "white",
+    fontWeight: "bold",
   },
 });
 

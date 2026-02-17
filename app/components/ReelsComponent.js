@@ -56,14 +56,14 @@ export default function ReelsComponent(props) {
     const getUser = async () => {
       try {
         const user = await AsyncStorage.getItem("User");
-        console.log("getUser called = ", user);
+        // console.log("getUser called = ", user);
 
         if (user) {
           const parsedUser = JSON.parse(user);
           const userID = parsedUser.userID;
           setCurrentUserID(userID);
-          setUserPic(parsedUser.profilePic);
-          console.log("Current User ID = ", userID);
+          setUserPic(parsedUser?.profilePic);
+          // console.log("Current User ID = ", userID);
         }
       } catch (err) {
         console.error("Error parsing user from AsyncStorage", err);
@@ -109,6 +109,7 @@ export default function ReelsComponent(props) {
   };
 
   const ReelItem = ({ item, shouldPlay, openShareOptions }) => {
+    
     const toast = useToast(); 
 
     const fadeAnim = useRef(new Animated.Value(1)).current;
@@ -135,116 +136,13 @@ export default function ReelsComponent(props) {
     const [commentUserFirstName, setCommentUserFirstName] = useState("");
     const [commentUserID, setCommentUserID] = useState("");
     const [isReport, setIsReport] = useState(false);
-    const [totalLikes, setTotalLikes] = useState(0);
+  const [totalLikes, setTotalLikes] = useState(item.likes || 0);
+    const [isLikeStatusLoading, setIsLikeStatusLoading] = useState(true);
     const [totalComments, setTotalComments] = useState(0);
     //const [isSaved, setIsSaved] = useState(false);
     const [receiverId, setReceiverId] = useState('');
     const [showGiftPopup, setShowGiftPopup] = useState(false);
     const [loading, setLoading] = useState(false);
-
-  // const sendCoins = async (amount) => {
-  //     try {
-  //       setLoading(true);
-        
-  //       // Validate amount
-  //       if (!amount || amount <= 0) {
-  //         toast.show('Please select a valid coin amount', {
-  //           type: 'danger',
-  //           placement: 'top',
-  //           duration: 3000,
-  //         });
-  //         return;
-  //       }
-        
-
-  //       const user = await AsyncStorage.getItem("User");
-  //       if (!user) {
-  //         toast.show('User session expired', {
-  //           type: 'danger',
-  //           placement: 'top',
-  //           duration: 3000,
-  //         });
-  //         return;
-  //       }
-
-  //       const senderId = JSON.parse(user).userID;
-        
-  //       // Validate not sending to self
-  //       if (senderId === item.userID) {
-  //         toast.show('Cannot send coins to yourself', {
-  //           type: 'danger',
-  //           placement: 'top',
-  //           duration: 3000,
-  //         });
-  //         return;
-  //       }
-        
-  //       const response = await axios.post(
-  //         `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/coins/send-coin`,
-  //         {
-  //           senderId,
-  //           receiverId:item.userID,
-  //           count: amount
-  //         },
-  //         {
-  //           timeout: 10000,
-  //           headers: {
-  //             'Content-Type': 'application/json',
-  //           }
-  //         }
-  //       );
-
-  //       if (response.data.status) {
-  //         toast.show(`${amount} coins sent successfully!`, {
-  //           type: 'success',
-  //           placement: 'top',
-  //           duration: 3000,
-  //         });
-  //       } else {
-  //         throw new Error(response.data.msg || "Failed to send coins");
-  //       }
-  //     } catch (error) {
-  //       console.error("Error sending coins:", error);
-        
-  //       let errorMessage = "Failed to send coins";
-        
-  //       if (error.response) {
-  //         switch (error.response.status) {
-  //           case 400:
-  //             errorMessage = error.response.data?.message || "Invalid request";
-  //             break;
-  //           case 401:
-  //             errorMessage = "Session expired - please login again";
-  //             break;
-  //           case 403:
-  //             errorMessage = "Not enough coins to send";
-  //             break;
-  //           case 404:
-  //             errorMessage = "Recipient not found";
-  //             break;
-  //           case 500:
-  //             errorMessage = "Server error - please try again later";
-  //             break;
-  //           default:
-  //             errorMessage = error.response.data?.message || "Request failed";
-  //         }
-  //       } else if (error.request) {
-  //         errorMessage = "Network error - please check your connection";
-  //       } else if (error.message.includes('timeout')) {
-  //         errorMessage = "Request timed out - please try again";
-  //       }
-        
-  //       toast.show(errorMessage, {
-  //         type: 'danger',
-  //         placement: 'top',
-  //         duration: 4000,
-  //       });
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-
     const [expanded, setExpanded] = useState(false);
 
     useMemo(() => {
@@ -266,26 +164,31 @@ export default function ReelsComponent(props) {
       setTotalLikes(item.likes || 0);
       setTotalComments(item.comments || 0);
       setReelUserProfilePic(item.profilePic || null);
-      console.log("item = >>>>>>", item.profilePic);
     }, []);
 
     useEffect(() => {
-      //*-------------------------------****---------------------///
-      //Here its been checked whether the reel is liked or not by the user
-      //*-------------------------------****---------------------///
-      const checkLikes = async () => {
+      const checkLikeStatus = async () => {
         try {
-          const response = await axios.get(
-            `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/reels/interaction-status/${item.reelId}/${item.userID}`
-          );
-          setIsLiked(response.data.data.isLiked);
-          setIsCommented(response.data.data.isCommented);
+          const user = await AsyncStorage.getItem("User");
+          if (user) {
+            const parsedUser = JSON.parse(user);
+            const response = await axios.get(
+              `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/reels/interaction-status/${item.reelId}/${parsedUser.userID}`
+            );
+            setIsLiked(response.data.data.isLiked);
+            setTotalLikes(item.likes || 0);
+          }
         } catch (error) {
-          console.error("Error fetching like status:", error.message);
+          console.error("Error checking like status:", error);
+        } finally {
+          setIsLikeStatusLoading(false);
         }
       };
-      checkLikes();
-    }, []);
+
+      checkLikeStatus();
+    }, [item.reelId]);
+
+
 
     useEffect(() => {
       if (!video.current) return;
@@ -356,56 +259,56 @@ export default function ReelsComponent(props) {
       setShowMoreOptionsModal(false);
     };
 
-    const likeReel = async (userID, reelId) => {
-      setIsLiked(true);
+      const likeReel = async (userID, reelId) => {
+        // Optimistic UI update
+        setIsLiked(true);
+        setTotalLikes(prev => prev + 1);
 
-      let data = JSON.stringify({
-        userID: userID,
-        reelId: reelId,
-      });
-      try {
-        await axios
-          .post(
+        try {
+          const response = await axios.post(
             `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/reels/like`,
-            data,
+            { userID, reelId },
             {
               headers: {
                 "Content-Type": "application/json",
               },
             }
-          )
-          .then(async function (response) {
-            console.log(response.data);
-          });
-      } catch (error) {
-        console.log("Cannot like the reel => ", error);
-      }
-    };
+          );
+          
+          // Update with actual server response if needed
+          console.log("Like successful:", response.data);
+        } catch (error) {
+          console.error("Like error:", error.response?.data || error.message);
+          // Revert optimistic update if failed
+          setIsLiked(false);
+          setTotalLikes(prev => Math.max(0, prev - 1));
+        }
+      };
 
-    const dislikeReel = async (userID, reelId) => {
-      setIsLiked(false);
-      let data = JSON.stringify({
-        userID: userID,
-        reelId: reelId,
-      });
-      try {
-        await axios
-          .post(
+      const dislikeReel = async (userID, reelId) => {
+        // Optimistic UI update
+        setIsLiked(false);
+        setTotalLikes(prev => Math.max(0, prev - 1));
+
+        try {
+          const response = await axios.post(
             `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/reels/dislike`,
-            data,
+            { userID, reelId },
             {
               headers: {
                 "Content-Type": "application/json",
               },
             }
-          )
-          .then(async function (response) {
-            console.log(response.data);
-          });
-      } catch (error) {
-        console.log("Cannot dislike the reel => ", error);
-      }
-    };
+          );
+          
+          console.log("Dislike successful:", response.data);
+        } catch (error) {
+          console.error("Dislike error:", error.response?.data || error.message);
+          // Revert optimistic update if failed
+          setIsLiked(true);
+          setTotalLikes(prev => prev + 1);
+        }
+      };
 
     const deleteReel = async () => {
       console.log("Clicked Delete");
@@ -549,44 +452,30 @@ export default function ReelsComponent(props) {
         console.log("Error toggling video", error);
       }
     };
-
+    const videoUrl = useMemo(() => {
+      return `${process.env.EXPO_PUBLIC_API_BASE_URL}/reels${item.filepath}`;
+    }, [item.filepath]);
     return (
       <View style={styles.videoContainer}>
-        <Pressable onPress={togglePlayback}>
+       <Pressable onPress={togglePlayback}>
           {shouldPlay && (
-            <Video
-              ref={video}
-              source={{
-                uri: `${process.env.EXPO_PUBLIC_API_BASE_URL}/reels${item.filepath}`,
-              }}
-              style={styles.video}
-              resizeMode={ResizeMode.COVER}
-              useNativeControls={false}
-              isLooping={true}
-              onPlaybackStatusUpdate={(status) => setStatus(() => status)}
-              onLoadStart={() => setIsLoading(true)}
-              onLoad={() => setIsLoading(false)}
-              onBuffer={({ isBuffering }) => setIsLoading(isBuffering)}
-            />
+            <>
+              <Video
+                ref={video}
+                source={{ uri: videoUrl }}
+                style={styles.video}
+                resizeMode={ResizeMode.COVER}
+                useNativeControls={false}
+                isLooping={true}
+                shouldPlay={shouldPlay}
+                onPlaybackStatusUpdate={(status) => setStatus(() => status)}
+                onLoadStart={() => setIsLoading(true)}
+                onLoad={() => setIsLoading(false)}
+                onBuffer={({ isBuffering }) => setIsLoading(isBuffering)}
+              />
+            </>
           )}
-
-          {isLoading && shouldPlay && (
-            <View style={styles.loaderContainer}>
-              <ActivityIndicator size="large" color="#fff" />
-            </View>
-          )}
-          {!isLoading && (
-            <Pressable onPress={togglePlayback} style={styles.playPauseButton}>
-              <Animated.View style={{ opacity: fadeAnim }}>
-                <Ionicons
-                  name={status?.isPlaying ? "pause" : "play"}
-                  size={50}
-                  color="#fff"
-                />
-              </Animated.View>
-            </Pressable>
-          )}
-        </Pressable>
+      </Pressable>
 
         {/* Overlay icons */}
         <View style={styles.overlay}>
@@ -600,24 +489,22 @@ export default function ReelsComponent(props) {
               <Text style={styles.iconText}>Share</Text>
             </Pressable>
 
-            <Pressable
-              style={styles.iconWrapper}
-              onPress={() => {
-                isLiked
-                  ? dislikeReel(currentUserID, item.reelId)
-                  : likeReel(currentUserID, item.reelId);
-                isLiked
-                  ? setTotalLikes(totalLikes - 1)
-                  : setTotalLikes(totalLikes + 1);
-              }}
-            >
-              <FontAwesome
-                name={isLiked ? "heart" : "heart-o"}
-                size={25}
-                color={isLiked ? "red" : "white"}
-              />
-              <Text style={styles.iconText}>{totalLikes}</Text>
-            </Pressable>
+              <Pressable
+                style={styles.iconWrapper}
+                onPress={() => {
+                  if (!currentUserID) return;
+                  isLiked 
+                    ? dislikeReel(currentUserID, item.reelId)
+                    : likeReel(currentUserID, item.reelId);
+                }}
+              >
+                <FontAwesome
+                  name={isLiked ? "heart" : "heart-o"}
+                  size={25}
+                  color={isLiked ? "red" : "white"}
+                />
+                <Text style={styles.iconText}>{totalLikes}</Text>
+              </Pressable>
 
             <Pressable
               style={styles.iconWrapper}
@@ -659,37 +546,42 @@ export default function ReelsComponent(props) {
           </View>
 
           <View style={styles.profileContainer}>
+          <TouchableOpacity onPress={() => router.push("../pages/profile")}>
             <Image
-              source={{
-                uri: `${process.env.EXPO_PUBLIC_API_BASE_URL}${item.profilePic}`,
-              }}
+              source={
+                item.profilePic
+                  ? {
+                      uri: `${process.env.EXPO_PUBLIC_API_BASE_URL}${item.profilePic}`,
+                    }
+                  : item.userGender === 2
+                  ? require("../../assets/images/profile-female.jpg")
+                  : require("../../assets/images/profile.jpg")
+              }
               style={styles.profileImage}
             />
+          </TouchableOpacity>
             <View style={styles.profileInfo}>
-              <Text style={styles.username}>{item.userName}</Text>
-
+               <Text style={[styles.username, {color: '#fff'}]}>
+                  {item?.userName || item?.userFirstName || 'Default Text'}
+                </Text>
               <TouchableOpacity onPress={() => setExpanded(!expanded)}>
                 <Text
                   style={styles.truncatedDescription}
                   numberOfLines={expanded ? 0 : 2}
-                  ellipsizeMode="tail"
                 >
-                  <Text>
+                  <Text style={styles.momentDsc}>
                     {!expanded && item.description.length > 30 ? (
                       <>
-                        {item.description.slice(0, 40)}
-                        <Text style={{ color: "#f3f3f3" , fontWeight: "bold" }}> Read more...</Text>
+                        {item.description.slice(0, 20)}
+                        <Text style={styles.desc}> Read more...</Text>
                       </>
                     ) : (
                       item.description
                     )}
                   </Text>
-
-                  {/* Optional hint */}
                 </Text>
               </TouchableOpacity>
             </View>
-            {/* <FollowButton /> */}
           </View>
         </View>
 
@@ -710,13 +602,6 @@ export default function ReelsComponent(props) {
                       <FlatList
                         data={videoComments}
                         renderItem={({ item }) => {
-                          // console.log(
-                          //   "Comment User Id s  = ",
-                          //   item.userID,
-                          //   currentUserID,
-                          //   item.commentText
-                          // );
-
                           return (
                             <TouchableOpacity
                               onPress={() => {
@@ -799,10 +684,8 @@ export default function ReelsComponent(props) {
                   <View style={styles.commentInputContainer}>
                     <Image
                       source={
-                        currentUser.profilePic
-                          ? {
-                              uri: `${process.env.EXPO_PUBLIC_API_BASE_URL}${userPic}`,
-                            }
+                        item.profilePic
+                          ? { uri: `${process.env.EXPO_PUBLIC_API_BASE_URL}${item.profilePic}` }
                           : item.userGender == 2
                           ? require("../../assets/images/profile-female.jpg")
                           : require("../../assets/images/profile.jpg")
@@ -828,7 +711,7 @@ export default function ReelsComponent(props) {
                         )
                       }
                     >
-                      <FontAwesomeIcons name="send" size={25} color="#007aff" />
+                      <FontAwesomeIcons name="send" size={25} color="#e91e63" />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -836,9 +719,6 @@ export default function ReelsComponent(props) {
             </View>
           </TouchableWithoutFeedback>
         </Modal>
-
-        {/*---------------------***************------------------*/}
-        {/*---------------------***************------------------*/}
         {/*Show report and delete options modal as a popup */}
         <Modal
           transparent
@@ -859,7 +739,6 @@ export default function ReelsComponent(props) {
           >
             <View style={styles.popupContainer}>
               {isReport ? (
-                // Show Report option if it's the others' comments
                 <TouchableOpacity
                   style={styles.optionRow}
                   onPress={() => console.log("Reported successfully")}
@@ -868,8 +747,6 @@ export default function ReelsComponent(props) {
                   <Text style={styles.optionText}>Report</Text>
                 </TouchableOpacity>
               ) : (
-                // Show Delete option for user's own comments
-
                 <TouchableOpacity
                   style={styles.optionRow}
                   onPress={() => setShowDeleteCommentModal(true)}
@@ -901,7 +778,7 @@ export default function ReelsComponent(props) {
               <TouchableWithoutFeedback>
                 <View style={styles.deleteCommentModal}>
                   <Text style={styles.commentHeader}>Delete Comment</Text>
-                  <Text style={styles.commentText}>
+                  <Text style={styles.commentDescription}>
                     Are you sure you want to delete this comment?
                   </Text>
                   <View style={styles.commentDeleteContainer}>
@@ -928,9 +805,6 @@ export default function ReelsComponent(props) {
             </View>
           </TouchableWithoutFeedback>
         </Modal>
-
-        {/*---------------------***************------------------*/}
-        {/*---------------------***************------------------*/}
         {/* More Options Modal */}
         <Modal
           visible={showMoreOptionsModal}
@@ -941,32 +815,9 @@ export default function ReelsComponent(props) {
           <Pressable style={styles.modalOverlay} onPress={closeMoreOptions}>
             <View style={styles.modalContainer}>
               <View style={styles.modalOptionRow}>
-                {/* <TouchableOpacity style={styles.optionButton}>
-                  <MaterialIcons name="report" size={24} color="red" />
-                  <Text style={styles.modalText}>Report</Text>
-                </TouchableOpacity>
-              </View>
-
-              <View style={styles.divider} />
-
-              <View style={styles.modalOptionRow}>
-                <TouchableOpacity
-                  style={styles.optionButton}
-                  onPress={ReelManagement}
-                >
-                  <MaterialIcons
-                    name={isSaved ? "bookmark" : "bookmark-border"}
-                    size={24}
-                    color="black"
-                  />
-                  <Text style={styles.modalText}>Save</Text>
-                </TouchableOpacity>
-                
-                <View style={styles.divider} /> */}
               </View>
 
               <View style={styles.modalOptionRow}>
-                {/* {currentUserID !== "" && currentUserID === itemUserID && ( */}
                 <TouchableOpacity
                   style={styles.optionButton}
                   onPress={deleteReel}
@@ -978,7 +829,6 @@ export default function ReelsComponent(props) {
                   />
                   <Text style={styles.modalText}>Delete</Text>
                 </TouchableOpacity>
-                {/* )} */}
               </View>
             </View>
           </Pressable>
@@ -1088,9 +938,13 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "600",
     fontSize: 15,
-    marginLeft: 20,
+    marginBottom: 6,
   },
-  description: { color: "#eaeaea", fontSize: 13, marginTop: 6},
+  profileInfo: {
+    paddingLeft: 20,
+    width: 250,
+  },
+  description: { color: "#eaeaea", fontSize: 13, marginTop: 6 },
   iconContainer: {
     position: "absolute",
     bottom: 160,
@@ -1168,6 +1022,10 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: "#ddd",
     marginVertical: 12,
+  },
+  momentDsc: {
+    color: "#fff",
+    fontSize: 14,
   },
   commentModal: {
     backgroundColor: "#fff",
@@ -1395,8 +1253,10 @@ const styles = StyleSheet.create({
     color: "#eaeaea",
     fontSize: 13,
     marginTop: 4,
-    marginLeft: 20,
-    width: 200
   },
-  
+  commentDescription: {
+    textAlign: "center",
+    marginBottom: 10,
+  },
 }});
+

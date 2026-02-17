@@ -14,34 +14,7 @@ import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 
 const mockData = [
-  {
-    id: "1",
-    image: require("../../assets/images/post1.jpg"),
-    name: "The True King",
-    bid: 200000,
-    yourBid: 200150,
-  },
-  {
-    id: "2",
-    image: require("../../assets/images/post2.jpg"),
-    name: "الحب كله",
-    bid: 200000,
-    yourBid: 200150,
-  },
-  {
-    id: "3",
-    image: require("../../assets/images/post3.jpg"),
-    name: "DK 🧿",
-    bid: 191919,
-    yourBid: 192069,
-  },
-  {
-    id: "4",
-    image: require("../../assets/images/post4.jpg"),
-    name: "PSYCHO",
-    bid: 160300,
-    yourBid: 160450,
-  },
+
 ];
 
 // -------------------- Card Component --------------------

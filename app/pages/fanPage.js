@@ -4,7 +4,7 @@ import { useRouter, usePathname, Link } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {AntDesign} from '@expo/vector-icons';
 
-export default FansPage = () => {
+export default function FansPage() {
   const router = useRouter();
   return (
     <View style={styles.container}>

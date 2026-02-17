@@ -8,15 +8,11 @@ import {
   Image,
   TouchableOpacity,
 } from "react-native";
-import { useRouter } from "expo-router";
-import { useDispatch, useSelector } from "react-redux";
 import VideoCards from "../components/videoCards";
 import Footer from "../components/footer";
 import Header from "../components/header";
 
 export default function HomeScreen() {
-  const router = useRouter();
-  const dispatch = useDispatch();
 
 
   return (
@@ -27,12 +23,12 @@ export default function HomeScreen() {
       </View>
       <Footer />
       <View style={styles.imageWrapper}>
-       <TouchableOpacity onPress={() => console.log("Video call button pressed")}>
-        <Image
+        <TouchableOpacity onPress={() => console.log("Video call button pressed")}>
+          {/* <Image
           source={require("../../assets/images/video-camera.png")}
           style={styles.Videoimage}
-        />
-       </TouchableOpacity>
+        /> */}
+        </TouchableOpacity>
       </View>
     </>
   );

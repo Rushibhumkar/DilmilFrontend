@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Linking
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -16,30 +17,37 @@ import axios from "axios";
 import { useToast } from "react-native-toast-notifications";
 import { useRouter } from "expo-router";
 import { WebView } from "react-native-webview";
+import { useDispatch, useSelector } from "react-redux";
+import { requestRefresh, updateFromTransaction } from "../Redux/coinSlice";
+import { processPayment } from '../api/paymentApi';
+import { myConsole } from "../utils/myConsole";
 
 const CoinScreen = () => {
   const router = useRouter();
   const toast = useToast();
+  const dispatch = useDispatch();
 
   const [offers, setOffers] = useState([]);
-  const [userCoins, setUserCoins] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [paymentURL, setPaymentURL] = useState(null);
   const [user, setUser] = useState({});
   const [processing, setProcessing] = useState(false);
   const [selectedOffer, setSelectedOffer] = useState(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
+  const totalCoins = useSelector((state) => state.coins?.total ?? 0);
+  const shouldRefresh = useSelector((state) => state.coins?.shouldRefresh ?? false);
   useEffect(() => {
     const fetchData = async () => {
       try {
         const userData = await AsyncStorage.getItem("User");
         const parsedUser = JSON.parse(userData);
         setUser(parsedUser);
-        await Promise.all([
-          fetchOffers(),
-          fetchUserCoins(parsedUser?.userID)
-        ]);
+        await fetchOffers();
+
+        // Trigger initial refresh of coins through Redux
+        if (parsedUser?.userID && shouldRefresh) {
+          dispatch(requestRefresh()); // No Need Its Already Refresh
+        }
       } catch (error) {
         console.error("Error in fetchData:", error);
         Alert.alert("Error", "Failed to load data.");
@@ -63,63 +71,61 @@ const CoinScreen = () => {
     }
   };
 
-  const fetchUserCoins = async (userID) => {
-    try {
-      const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/coins/user-total-coin/${userID}`
-      );
-      if (response.data?.status) {
-        const coins = response.data.data || [];
-        const totalCount = coins.length > 0 ? coins[coins.length - 1].totalCount : 0;
-        setUserCoins(totalCount);
-      }
-    } catch (error) {
-      console.error("Error fetching user coins:", error);
-    }
-  };
-
-  const handlePurchase = async (offer) => {
+  const handleOfferClick = async (offer) => {
     try {
       setProcessing(true);
       setSelectedOffer(offer.offerId);
 
-      const accessToken = await AsyncStorage.getItem("accessToken");
-      if (!accessToken) {
-        Alert.alert("Login Required", "Please login first.");
-        router.push("../login");
+      const paymentData = {
+        emailId: user.userEmail,
+        userID: user.userID,
+        offerId: offer.offerId
+      };
+
+      const gatewayRes = await processPayment(paymentData);
+
+      if (!gatewayRes?.responseData?.qrString) {
+        throw new Error(gatewayRes?.message || "Payment URL not received");
+      }
+
+      const upiUrl = gatewayRes.responseData.qrString;
+      const canOpen = await Linking.canOpenURL(upiUrl);
+      if (!canOpen) {
+        Alert.alert(
+          "UPI App Required",
+          "Please install a UPI app to continue",
+          [
+            {
+              text: "Install",
+              onPress: () => Linking.openURL("https://play.google.com/store/search?q=upi")
+            },
+            { text: "Cancel" }
+          ]
+        );
         return;
       }
 
-      const response = await axios.post(
-        `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/coins/purchase-coin`,
-        {
-          userID: user.userID,
-          count: offer.coinAmount,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
+      await Linking.openURL(upiUrl);
+      toast.show("Please wait while we verify your payment...", { type: "warning" });
 
-      if (response.data?.status) {
-        toast.show(`✅ Purchased ${offer.coinAmount} coins!`, { type: "success" });
-        await fetchUserCoins(user.userID);
-        setShowSuccessModal(true);
-      } else {
-        toast.show(`❌ ${response.data?.msg || "Purchase failed"}`, { type: "danger" });
-      }
     } catch (error) {
-      console.error("Purchase error:", error);
-      toast.show(`❌ ${error.response?.data?.msg || "Something went wrong"}`, {
+
+      let displayMessage = error.message;
+      if (error.response?.status === 400) {
+        displayMessage = "Invalid payment data. Please check your details";
+      }
+
+      toast.show(displayMessage, {
         type: "danger",
+        duration: 5000,
+        placement: "top"
       });
     } finally {
       setProcessing(false);
       setSelectedOffer(null);
     }
   };
+
 
   if (loading) {
     return (
@@ -143,17 +149,19 @@ const CoinScreen = () => {
         <Text style={styles.balanceLabel}>Your Balance</Text>
         <View style={styles.balanceRow}>
           <Image style={styles.coinIcon} source={require("../../assets/images/coin.png")} />
-          <Text style={styles.coinBalance}>{userCoins}</Text>
+          <Text style={styles.coinBalance}>{totalCoins}</Text>
         </View>
       </View>
+
       <View style={styles.balanceContainer}>
-      <TouchableOpacity
-        style={styles.historyButton}
-        onPress={() => router.push("../components/TransactionHistoryScreen")}
-      >
-        <Text style={styles.historyButtonText}>View Transaction History</Text>
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.historyButton}
+          onPress={() => router.push("./TransactionHistoryScreen")}
+        >
+          <Text style={styles.historyButtonText}>View Transaction History</Text>
+        </TouchableOpacity>
       </View>
+
       <Text style={styles.sectionTitle}>Available Packages</Text>
 
       {offers.length === 0 ? (
@@ -171,7 +179,7 @@ const CoinScreen = () => {
                 styles.offerCard,
                 selectedOffer === item.offerId && styles.selectedOffer,
               ]}
-              onPress={() => handlePurchase(item)}
+              onPress={() => handleOfferClick(item)}
               disabled={processing}
             >
               <Text style={styles.offerCoins}>{item.coinAmount} Coins</Text>
@@ -184,21 +192,6 @@ const CoinScreen = () => {
           ))}
         </View>
       )}
-
-      {paymentURL && (
-        <>
-          <WebView
-            source={{ uri: paymentURL }}
-            style={{ height: 400, width: "100%" }}
-            startInLoadingState={true}
-            mediaPlaybackRequiresUserAction={false}
-          />
-          <Text style={{ textAlign: "center", marginTop: 10 }}>
-            Payment URL: {paymentURL}
-          </Text>
-        </>
-      )}
-
       <Modal visible={showSuccessModal} transparent animationType="fade">
         <View style={styles.modalBackground}>
           <View style={styles.modalContainer}>
@@ -215,8 +208,6 @@ const CoinScreen = () => {
     </ScrollView>
   );
 };
-
-
 
 const styles = StyleSheet.create({
   container: {
@@ -272,7 +263,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 20,
     padding: 20,
-    padding: 20,  
+    padding: 20,
     justifyContent: "space-around",
   },
   offerCard: {
@@ -365,26 +356,26 @@ const styles = StyleSheet.create({
     color: "#777",
     textAlign: "center",
   },
-historyButton: {
-  backgroundColor: '#e91e63',
-  paddingVertical: 14,
-  paddingHorizontal: 20,
-  borderRadius: 10,
-  width: '70%',
-  alignItems: 'center',
-  marginTop: 20, 
-  shadowColor: '#000',
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.2,
-  shadowRadius: 4,
-  elevation: 3, // for Android shadow
-},
+  historyButton: {
+    backgroundColor: '#e91e63',
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    width: '70%',
+    alignItems: 'center',
+    marginTop: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3, // for Android shadow
+  },
 
-historyButtonText: {
-  color: '#fff',
-  fontSize: 16,
-  fontWeight: 'bold',
-},
+  historyButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 
 });
 

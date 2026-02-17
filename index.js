@@ -1,14 +1,8 @@
-import { Stack } from "expo-router";
-import { Provider } from 'react-redux';
-import store from './Redux/store';
-import "./assets/index.css";
+import { registerRootComponent } from 'expo';
 
-export default function Layout() {
-  var express_1 = __importDefault(require("express"));
-  var http_1 = __importDefault(require("http"));
-  return (
-    <Provider store={store}>
-      <Stack />
-    </Provider>
-  );
-}
+import App from './App';
+
+// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
+// It also ensures that whether you load the app in Expo Go or in a native build,
+// the environment is set up appropriately
+registerRootComponent(App);

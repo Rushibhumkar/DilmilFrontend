@@ -1,5 +1,5 @@
 import axios from "axios";
-export default UploadReels = async (userID, video, title, description) => {
+export default async function UploadReels(userID, video, title, description) {
   try {
     const formData = new FormData();
     formData.append("userID", userID);
