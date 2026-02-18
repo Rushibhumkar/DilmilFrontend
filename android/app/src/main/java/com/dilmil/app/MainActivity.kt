@@ -1,4 +1,4 @@
-package com.blush.digitalelpis
+package com.dilmil.app
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

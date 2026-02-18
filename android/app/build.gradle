@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.blush.digitalelpis'
+    namespace 'com.dilmil.app'
     defaultConfig {
-        applicationId 'com.blush.digitalelpis'
+        applicationId 'com.dilmil.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 9

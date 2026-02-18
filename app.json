@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Luvnest",
-    "slug": "Blush",
+    "name": "Dilmil",
+    "slug": "Dilmil",
     "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/images/adaptive-icon.png",
@@ -10,11 +10,11 @@
     "newArchEnabled": false,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.blush.digitalelpis",
+      "bundleIdentifier": "com.dilmil.app",
       "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
-      "package": "com.blush.digitalelpis",
+      "package": "com.dilmil.app",
       "googleServicesFile": "./google-services.json",
       "config": {
         "googleSignIn": {
