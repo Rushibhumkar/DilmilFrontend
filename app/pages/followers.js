@@ -12,10 +12,12 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import axios from "axios";
+import { themeColors } from "../../app/const/color";
 
 export default function Followers() {
   const { userID } = useLocalSearchParams();
@@ -95,7 +97,7 @@ export default function Followers() {
       }
     } catch (error) {
       console.error("Error fetching followers data:", error);
-      setHasMore(false); // Stop trying to load more on error
+      setHasMore(false); 
     } finally {
       setIsLoading(false);
       setRefreshing(false);
@@ -133,7 +135,7 @@ export default function Followers() {
     if (loadingMore) {
       return (
         <View style={styles.footerLoader}>
-          <ActivityIndicator size="small" color="#e91e63" />
+          <ActivityIndicator size="small" color={themeColors.color2} />
           <Text style={styles.footerText}>Loading more followers...</Text>
         </View>
       );
@@ -142,9 +144,7 @@ export default function Followers() {
     if (!hasMore && followersData.length > 0) {
       return (
         <View style={styles.footerLoader}>
-          <Text
-            style={[styles.footerText, { color: "#333", fontWeight: "600" }]}
-          >
+          <Text style={[styles.footerText, { color: "#333", fontWeight: "600" }]}>
             No more followers to load
           </Text>
         </View>
@@ -158,6 +158,7 @@ export default function Followers() {
     <TouchableOpacity
       style={styles.userCardTouch}
       onPress={() => OpenUserProfile(item)}
+      activeOpacity={0.7}
     >
       <View style={styles.userCard}>
         <View style={styles.avatarContainer}>
@@ -173,15 +174,19 @@ export default function Followers() {
             }
             style={[
               styles.avatar,
-              { borderColor: item.isFollowing ? "#00bb00" : "#bb0000" },
+              {
+                borderColor: item.isFollowing
+                  ? themeColors.color1 // light red/pink for following
+                  : themeColors.color2, // theme pink for not following
+              },
             ]}
           />
         </View>
 
         <View style={styles.userInfo}>
-          {item.isFollowing ? (
+          {item.isFollowing && (
             <Text style={styles.followerText}>You Follow</Text>
-          ) : null}
+          )}
           <Text style={styles.username} numberOfLines={1}>
             {item.userFirstName +
               " " +
@@ -191,18 +196,18 @@ export default function Followers() {
 
         <TouchableOpacity
           onPress={() => createNewChat(item)}
-          style={{ marginLeft: 10 }}
+          style={styles.messageButton}
           disabled={creatingChat}
         >
-          <View style={styles.actionButton}>
-            {/* message */}
-            <Ionicons
-              name="chatbubble-ellipses-outline"
-              size={16}
-              color="#000"
-            />
-            <Text style={styles.actionText}>Message</Text>
-          </View>
+          <LinearGradient
+            colors={[themeColors.color1, themeColors.color2]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.messageGradient}
+          >
+            <Ionicons name="chatbubble-ellipses-outline" size={16} color="#fff" />
+            <Text style={styles.messageText}>Message</Text>
+          </LinearGradient>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
@@ -252,95 +257,96 @@ export default function Followers() {
       setCreatingChat(false);
     }
   };
-  return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={styles.backButton}
-        >
-          <Ionicons name="chevron-back" size={24} color="#333" />
-        </TouchableOpacity>
-        <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Followers</Text>
-          {totalFollowers > 0 && (
-            <Text style={styles.followerCount}>{totalFollowers}</Text>
+  return (
+    <LinearGradient
+      colors={["#ffffff", "#fff5f7"]}
+      style={{ flex: 1 }}
+    >
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="transparent" />
+
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <Ionicons name="chevron-back" size={24} color={themeColors.color2} />
+          </TouchableOpacity>
+          <View style={styles.headerTitleContainer}>
+            <Text style={styles.headerTitle}>Followers</Text>
+            {totalFollowers > 0 && (
+              <Text style={styles.followerCount}>{totalFollowers}</Text>
+            )}
+          </View>
+          <View style={styles.headerRight} />
+        </View>
+
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <Ionicons name="search" size={20} color={themeColors.color2} style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search followers..."
+            placeholderTextColor="#aaa"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery("")}>
+              <Ionicons name="close-circle" size={20} color={themeColors.color2} />
+            </TouchableOpacity>
           )}
         </View>
-        <View style={styles.headerRight} />
-      </View>
 
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <Ionicons
-          name="search"
-          size={20}
-          color="#888"
-          style={styles.searchIcon}
-        />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search followers..."
-          placeholderTextColor="#888"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-        {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery("")}>
-            <Ionicons name="close-circle" size={20} color="#888" />
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Followers List */}
-      {isLoading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#e91e63" />
-          <Text style={styles.loadingText}>Loading followers...</Text>
-        </View>
-      ) : filteredFollowers.length > 0 ? (
-        <FlatList
-          data={filteredFollowers}
-          keyExtractor={(item, index) => `${item.userID}-${index}`}
-          renderItem={renderFollowerItem}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              colors={["#e91e63"]}
-              tintColor="#e91e63"
-            />
-          }
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.3}
-          ListFooterComponent={renderFooter}
-        />
-      ) : (
-        <View style={styles.emptyState}>
-          <View style={styles.emptyIcon}>
-            <Ionicons name="people-outline" size={48} color="#e0e0e0" />
+        {/* Followers List */}
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={themeColors.color2} />
+            <Text style={styles.loadingText}>Loading followers...</Text>
           </View>
-          <Text style={styles.emptyStateTitle}>No such followers found</Text>
-          <Text style={styles.emptyStateText}>
-            {searchQuery
-              ? "No matches for your search"
-              : "When someone follows you, they'll appear here"}
-          </Text>
-        </View>
-      )}
-    </SafeAreaView>
+        ) : filteredFollowers.length > 0 ? (
+          <FlatList
+            data={filteredFollowers}
+            keyExtractor={(item, index) => `${item.userID}-${index}`}
+            renderItem={renderFollowerItem}
+            contentContainerStyle={styles.list}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                colors={[themeColors.color2]}
+                tintColor={themeColors.color2}
+              />
+            }
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.3}
+            ListFooterComponent={renderFooter}
+          />
+        ) : (
+          <View style={styles.emptyState}>
+            <LinearGradient
+              colors={[themeColors.color1, themeColors.color2]}
+              style={styles.emptyIcon}
+            >
+              <Ionicons name="people-outline" size={48} color="#fff" />
+            </LinearGradient>
+            <Text style={styles.emptyStateTitle}>No such followers found</Text>
+            <Text style={styles.emptyStateText}>
+              {searchQuery
+                ? "No matches for your search"
+                : "When someone follows you, they'll appear here"}
+            </Text>
+          </View>
+        )}
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fafafa",
+    backgroundColor: "transparent",
   },
   header: {
     flexDirection: "row",
@@ -348,12 +354,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: "#fff",
-    borderBottomWidth: 1,
-    borderBottomColor: "#f0f0f0",
+    backgroundColor: "transparent",
   },
   backButton: {
-    padding: 4,
+    padding: 8,
     borderRadius: 20,
     backgroundColor: "#f5f5f5",
   },
@@ -370,8 +374,8 @@ const styles = StyleSheet.create({
   followerCount: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#e91e63",
-    backgroundColor: "#ffeef3",
+    color: "#fff",
+    backgroundColor: themeColors.color2,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 12,
@@ -384,14 +388,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#fff",
     margin: 16,
-    borderRadius: 12,
+    borderRadius: 25,
     paddingHorizontal: 16,
     height: 48,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: "rgba(239, 124, 202, 0.2)",
   },
   searchIcon: {
     marginRight: 12,
@@ -410,76 +416,61 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#fff",
-    padding: 16,
-    borderRadius: 16,
+    padding: 12,
+    borderRadius: 20,
     marginBottom: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
   },
   userCardTouch: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
+    // no extra styles needed
   },
   avatarContainer: {
-    position: "relative",
-    marginRight: 16,
+    marginRight: 12,
   },
   avatar: {
     width: 56,
     height: 56,
-    borderRadius: 50,
-    marginRight: 7,
-    borderWidth: 2,
-  },
-  avatarPlaceholder: {
-    width: 56,
-    height: 56,
     borderRadius: 28,
-    backgroundColor: "#e0e0e0",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: {
-    color: "#888",
-    fontWeight: "600",
-    fontSize: 18,
-  },
-  statusIndicator: {
-    position: "absolute",
-    bottom: 0,
-    right: 0,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
     borderWidth: 2,
-    borderColor: "#fff",
   },
   userInfo: {
     flex: 1,
+    marginLeft: 4,
   },
   username: {
     color: "#333",
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "600",
   },
   followerText: {
     color: "#888",
-    fontSize: 12,
+    fontSize: 11,
+    marginBottom: 2,
   },
-  actionButton: {
+  messageButton: {
+    borderRadius: 25,
+    overflow: "hidden",
+    shadowColor: themeColors.color2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  messageGradient: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f2f2f2",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    gap: 4,
   },
-  actionText: {
-    color: "#000",
+  messageText: {
+    color: "#fff",
     fontSize: 12,
     fontWeight: "600",
-    marginLeft: 4,
   },
   loadingContainer: {
     flex: 1,
@@ -503,10 +494,14 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: "#f5f5f5",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
+    shadowColor: themeColors.color2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   emptyStateTitle: {
     fontSize: 18,

@@ -30,8 +30,17 @@ import { formatCoins } from "../utils/commonFunctions";
 import { useUserTotalFollowers } from "../api/followersApi";
 import { useToast } from "react-native-toast-notifications";
 import { myConsole } from "../utils/myConsole";
+import { LinearGradient } from "expo-linear-gradient";
 
 const screenWidth = Dimensions.get("window").width;
+
+// Theme colors
+const themeColors = {
+  color1: "#f38ea8",
+  color2: "#ef7cca",
+  color3: "#f4b595",
+  color4: "#8f6adf",
+};
 
 export default function Header({ isTransparent = false }) {
   // UI State
@@ -47,7 +56,7 @@ export default function Header({ isTransparent = false }) {
   // Redux state
   const dispatch = useDispatch();
   const shouldRefresh = useSelector(
-    (state) => state.coins?.shouldRefresh ?? false
+    (state) => state.coins?.shouldRefresh ?? false,
   );
   const user = useSelector((state) => state.auth?.user ?? null);
   const coinsStatus = useSelector((state) => state.coins?.status ?? "idle");
@@ -146,7 +155,9 @@ export default function Header({ isTransparent = false }) {
   return (
     <>
       {/* Header */}
-      <View
+
+      <LinearGradient
+        colors={[themeColors.color4, themeColors.color2, themeColors.color1]}
         style={[
           styles.header,
           isTransparent ? styles.headerTransparent : null,
@@ -204,12 +215,12 @@ export default function Header({ isTransparent = false }) {
           <MaterialIcons
             name="chat-bubble-outline"
             size={24}
-            color={isTransparent ? "#FFF" : "#333"}
+            color={isTransparent ? "#fff" : "#fff"}
           />
           {newNotification && <View style={styles.chatBadge} />}
           {/* <View style={styles.chatBadge} /> */}
         </TouchableOpacity>
-      </View>
+      </LinearGradient>
 
       {/* Overlay when menu is open */}
       {menuOpen && (
@@ -274,7 +285,7 @@ export default function Header({ isTransparent = false }) {
                     <MaterialCommunityIcons
                       name="account-group-outline"
                       size={16}
-                      color="#666"
+                      color={themeColors.color4}
                     />
                     <Text style={styles.statsText}>{followersCount || 0}</Text>
                   </View>
@@ -284,7 +295,7 @@ export default function Header({ isTransparent = false }) {
                     <MaterialCommunityIcons
                       name="crown-outline"
                       size={16}
-                      color="#f5c542"
+                      color={themeColors.color2}
                     />
                     <Text style={styles.statsText}>
                       {formatCoins(totalCoins) || 0}
@@ -300,7 +311,7 @@ export default function Header({ isTransparent = false }) {
                 onPress={toggleMenu}
                 activeOpacity={0.7}
               >
-                <Ionicons name="close" size={28} color="#333" />
+                <Ionicons name="close" size={28} color={themeColors.color4} />
               </TouchableOpacity>
             </View>
           </View>
@@ -319,7 +330,7 @@ export default function Header({ isTransparent = false }) {
             activeOpacity={0.7}
           >
             <View style={styles.menuIcon}>
-              <Ionicons name="briefcase-outline" size={22} color="#333" />
+              <Ionicons name="briefcase-outline" size={22} color={themeColors.color4} />
             </View>
             <Text style={styles.menuText}>Agency Program</Text>
           </TouchableOpacity> */}
@@ -333,7 +344,11 @@ export default function Header({ isTransparent = false }) {
             activeOpacity={0.7}
           >
             <View style={styles.menuIcon}>
-              <Ionicons name="heart-outline" size={22} color="#333" />
+              <Ionicons
+                name="heart-outline"
+                size={22}
+                color={themeColors.color4}
+              />
             </View>
             <Text style={styles.menuText}>My Followers</Text>
           </TouchableOpacity>
@@ -347,7 +362,11 @@ export default function Header({ isTransparent = false }) {
             activeOpacity={0.7}
           >
             <View style={styles.menuIcon}>
-              <Ionicons name="card-outline" size={22} color="#333" />
+              <Ionicons
+                name="card-outline"
+                size={22}
+                color={themeColors.color4}
+              />
             </View>
             <Text style={styles.menuText}>Blush Coin Offers</Text>
           </TouchableOpacity>
@@ -360,7 +379,11 @@ export default function Header({ isTransparent = false }) {
             }}
           >
             <View style={styles.menuIcon}>
-              <Ionicons name="game-controller-outline" size={22} color="#333" />
+              <Ionicons
+                name="game-controller-outline"
+                size={22}
+                color={themeColors.color4}
+              />
             </View>
             <Text style={styles.menuText}>Social Games</Text>
           </TouchableOpacity>
@@ -395,9 +418,15 @@ export default function Header({ isTransparent = false }) {
           activeOpacity={0.7}
         >
           <View style={styles.menuIcon}>
-            <Ionicons name="log-out-outline" size={22} color="#E74C3C" />
+            <Ionicons
+              name="log-out-outline"
+              size={22}
+              color={themeColors.color2}
+            />
           </View>
-          <Text style={[styles.menuText, { color: "#E74C3C" }]}>Logout</Text>
+          <Text style={[styles.menuText, { color: themeColors.color2 }]}>
+            Logout
+          </Text>
         </TouchableOpacity>
       </Animated.View>
 
@@ -437,7 +466,11 @@ export default function Header({ isTransparent = false }) {
               </Text>
               <Text style={styles.notificationTime}>2 hours ago</Text>
             </View>
-            <EntypoIcons name="chevron-right" size={20} color="#666" />
+            <EntypoIcons
+              name="chevron-right"
+              size={20}
+              color={themeColors.color3}
+            />
           </View>
         </View>
       </Animated.View>
@@ -454,9 +487,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     backgroundColor: "#FFF",
+    borderBottomWidth: 1,
+    borderBottomColor: `${themeColors.color2}30`, // 30 = 19% opacity
     ...Platform.select({
       ios: {
-        shadowColor: "#000",
+        shadowColor: themeColors.color4,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
         shadowRadius: 4,
@@ -470,6 +505,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
     elevation: 0,
     shadowOpacity: 0,
+    borderBottomWidth: 0,
     position: "absolute",
     top: 0,
     left: 0,
@@ -490,8 +526,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "#EEE",
+    borderWidth: 2,
+    borderColor: "#fff",
   },
   profileImage: {
     width: "100%",
@@ -506,13 +542,15 @@ const styles = StyleSheet.create({
   coinContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.1)",
+    backgroundColor: `${themeColors.color3}20`, // 20 = 12% opacity
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#fff",
   },
   coinText: {
-    color: "#333",
+    color: themeColors.color4,
     marginLeft: 6,
     marginRight: 4,
     fontSize: 14,
@@ -539,7 +577,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#E74C3C",
+    backgroundColor: themeColors.color2,
   },
 
   // Overlay
@@ -597,14 +635,14 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     borderWidth: 2,
-    borderColor: "#EEE",
+    borderColor: themeColors.color2,
   },
   profileInfoContainer: {
     marginLeft: 12,
     flex: 1,
   },
   profileName: {
-    color: "#333",
+    color: themeColors.color4,
     fontSize: 18,
     fontWeight: "600",
   },
@@ -619,7 +657,7 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   statsText: {
-    color: "#666",
+    color: themeColors.color1,
     marginLeft: 4,
     fontSize: 14,
   },
@@ -627,7 +665,7 @@ const styles = StyleSheet.create({
   // Divider
   divider: {
     height: 1,
-    backgroundColor: "#EEE",
+    backgroundColor: `${themeColors.color2}30`, // 30 = 19% opacity
     marginVertical: 16,
   },
 
@@ -675,7 +713,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: "#333",
+    borderBottomColor: themeColors.color2,
+    backgroundColor: themeColors.color4,
   },
   notificationTitle: {
     color: "#FFF",
@@ -691,13 +730,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#333",
+    borderBottomColor: `${themeColors.color2}50`, // 50 = 31% opacity
   },
   notificationProfileImage: {
     width: 50,
     height: 50,
     borderRadius: 25,
     marginRight: 12,
+    borderWidth: 2,
+    borderColor: themeColors.color2,
   },
   notificationTextContainer: {
     flex: 1,
@@ -708,7 +749,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   notificationTime: {
-    color: "#999",
+    color: themeColors.color3,
     fontSize: 12,
   },
 });

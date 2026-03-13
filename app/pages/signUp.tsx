@@ -13,6 +13,7 @@ import {
   Platform,
   Animated,
   Easing,
+  StatusBar,
 } from "react-native";
 import { useRouter } from "expo-router";
 import axios from "axios";
@@ -24,6 +25,14 @@ import { ActivityIndicator } from "react-native-paper";
 import { login } from "../Redux/authSlice";
 import { useDispatch } from "react-redux";
 import { useToast } from "react-native-toast-notifications";
+
+// Theme colors
+export const themeColors = {
+  color1: "#f38ea8",
+  color2: "#ef7cca",
+  color3: "#f4b595",
+  color4: "#8f6adf",
+};
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -46,7 +55,6 @@ export default function SignUpScreen() {
   const [shakeAnimation] = useState(new Animated.Value(0));
   const dispatch = useDispatch();
   const toast = useToast();
-  console.log("API URL ==> ", process.env.EXPO_PUBLIC_API_BASE_URL);
 
   useEffect(() => {
     if (selectedDay && selectedMonth !== null && selectedYear) {
@@ -156,7 +164,7 @@ export default function SignUpScreen() {
             headers: {
               "Content-Type": "application/json",
             },
-          }
+          },
         )
         .then(async (response) => {
           if (response.data.status === true) {
@@ -204,7 +212,7 @@ export default function SignUpScreen() {
       const response = await axios.post(
         `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/users/login`,
         data,
-        { headers: { "Content-Type": "application/json" } }
+        { headers: { "Content-Type": "application/json" } },
       );
 
       if (response.data.status === true) {
@@ -220,7 +228,7 @@ export default function SignUpScreen() {
             ...UserData,
             accessToken,
             refreshToken,
-          })
+          }),
         );
 
         router.replace("./home");
@@ -259,9 +267,29 @@ export default function SignUpScreen() {
 
   return (
     <LinearGradient
-      colors={["#fdf2f8", "#ffffff", "#fef7ed"]}
+      colors={["#fef7ed", "#fff5f5", "#fdf2f8"]}
       style={styles.container}
     >
+      {/* Decorative circles */}
+      <Animated.View
+        style={[
+          styles.circle,
+          { backgroundColor: themeColors.color1, top: -30, right: -30 },
+        ]}
+      />
+      <Animated.View
+        style={[
+          styles.circle,
+          { backgroundColor: themeColors.color2, bottom: -40, left: -20 },
+        ]}
+      />
+      <Animated.View
+        style={[
+          styles.circle,
+          { backgroundColor: themeColors.color3, top: "30%", left: "10%" },
+        ]}
+      />
+
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
@@ -271,6 +299,7 @@ export default function SignUpScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          <StatusBar barStyle="dark-content" backgroundColor={"#fff"} />
           <Animated.View
             style={[
               styles.formBox,
@@ -278,9 +307,14 @@ export default function SignUpScreen() {
             ]}
           >
             <View style={styles.header}>
-              <View style={styles.iconContainer}>
+              <LinearGradient
+                colors={[themeColors.color2, themeColors.color4]}
+                style={styles.iconContainer}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
                 <FontistoIcons name="person" size={28} color="#fff" />
-              </View>
+              </LinearGradient>
               <Text style={styles.title}>Create Account</Text>
               <Text style={styles.subtitle}>Join our community today</Text>
             </View>
@@ -294,7 +328,7 @@ export default function SignUpScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder="John"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor="#aaa"
                     value={userFirstName}
                     onChangeText={setFirstName}
                     autoCapitalize="words"
@@ -305,7 +339,7 @@ export default function SignUpScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder="Doe"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor="#aaa"
                     value={userSurname}
                     onChangeText={setSurname}
                     autoCapitalize="words"
@@ -318,7 +352,7 @@ export default function SignUpScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="your@email.com"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor="#aaa"
                   keyboardType="email-address"
                   autoCapitalize="none"
                   value={userEmail}
@@ -332,10 +366,10 @@ export default function SignUpScreen() {
                   <TextInput
                     style={styles.passwordInput}
                     placeholder=""
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor="#aaa"
                     secureTextEntry={!showPassword}
                     value={userPassword}
-                    onChangeText={(text) => setUserPassword(text.trim())} // Trim whitespace
+                    onChangeText={(text) => setUserPassword(text.trim())}
                   />
                   <TouchableOpacity
                     onPress={() => setShowPassword(!showPassword)}
@@ -344,7 +378,7 @@ export default function SignUpScreen() {
                     <Ionicons
                       name={showPassword ? "eye-off" : "eye"}
                       size={20}
-                      color="#9ca3af"
+                      color="#aaa"
                     />
                   </TouchableOpacity>
                 </View>
@@ -359,10 +393,10 @@ export default function SignUpScreen() {
                   <TextInput
                     style={styles.passwordInput}
                     placeholder=""
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor="#aaa"
                     secureTextEntry={!showConfirmPassword}
                     value={userConfirmPassword}
-                    onChangeText={(text) => setUserConfirmPassword(text.trim())} // Trim whitespace
+                    onChangeText={(text) => setUserConfirmPassword(text.trim())}
                   />
                   <TouchableOpacity
                     onPress={() => setShowConfirmPassword(!showConfirmPassword)}
@@ -371,7 +405,7 @@ export default function SignUpScreen() {
                     <Ionicons
                       name={showConfirmPassword ? "eye-off" : "eye"}
                       size={20}
-                      color="#9ca3af"
+                      color="#aaa"
                     />
                   </TouchableOpacity>
                 </View>
@@ -390,7 +424,11 @@ export default function SignUpScreen() {
                   >
                     {userDateOfBirth || "YYYY-MM-dd"}
                   </Text>
-                  <Ionicons name="calendar" size={20} color="#9ca3af" />
+                  <Ionicons
+                    name="calendar-outline"
+                    size={20}
+                    color={themeColors.color4}
+                  />
                 </TouchableOpacity>
                 {selectedYear && (
                   <Text style={styles.ageText}>
@@ -412,7 +450,7 @@ export default function SignUpScreen() {
                     <Ionicons
                       name="male"
                       size={24}
-                      color={userGenderID === 1 ? "#fff" : "#f472b6"}
+                      color={userGenderID === 1 ? "#fff" : themeColors.color2}
                     />
                     <Text
                       style={[
@@ -434,7 +472,7 @@ export default function SignUpScreen() {
                     <Ionicons
                       name="female"
                       size={24}
-                      color={userGenderID === 2 ? "#fff" : "#f472b6"}
+                      color={userGenderID === 2 ? "#fff" : themeColors.color2}
                     />
                     <Text
                       style={[
@@ -464,7 +502,7 @@ export default function SignUpScreen() {
                 disabled={loading || isValidating}
               >
                 <LinearGradient
-                  colors={["#f472b6", "#ec4899"]}
+                  colors={[themeColors.color2, themeColors.color4]}
                   style={styles.buttonGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
@@ -506,7 +544,7 @@ export default function SignUpScreen() {
           <View style={styles.modalContainer}>
             <View style={styles.calendarContainer}>
               <LinearGradient
-                colors={["#f472b6", "#ec4899"]}
+                colors={[themeColors.color2, themeColors.color4]}
                 style={styles.modalHeader}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
@@ -540,7 +578,7 @@ export default function SignUpScreen() {
                       <LinearGradient
                         colors={
                           selectedMonth === i
-                            ? ["#f472b6", "#ec4899"]
+                            ? [themeColors.color2, themeColors.color4]
                             : ["#f5f5f5", "#f5f5f5"]
                         }
                         style={styles.scrollItemGradient}
@@ -585,7 +623,7 @@ export default function SignUpScreen() {
                           <LinearGradient
                             colors={
                               selectedYear === year
-                                ? ["#f472b6", "#ec4899"]
+                                ? [themeColors.color2, themeColors.color4]
                                 : ["#f5f5f5", "#f5f5f5"]
                             }
                             style={styles.scrollItemGradient}
@@ -615,7 +653,7 @@ export default function SignUpScreen() {
                     length: new Date(
                       selectedYear,
                       selectedMonth + 1,
-                      0
+                      0,
                     ).getDate(),
                   }).map((_, i) => {
                     const day = i + 1;
@@ -632,7 +670,7 @@ export default function SignUpScreen() {
                         <LinearGradient
                           colors={
                             selectedDay === day
-                              ? ["#f472b6", "#ec4899"]
+                              ? [themeColors.color2, themeColors.color4]
                               : ["#f0f0f0", "#fafafa"]
                           }
                           style={styles.dayButtonGradient}
@@ -658,7 +696,7 @@ export default function SignUpScreen() {
                 activeOpacity={0.8}
               >
                 <LinearGradient
-                  colors={["#f472b6", "#ec4899"]}
+                  colors={[themeColors.color2, themeColors.color4]}
                   style={styles.doneButtonGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
@@ -678,6 +716,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  circle: {
+    position: "absolute",
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    opacity: 0.1,
+  },
   scrollContainer: {
     flexGrow: 1,
     justifyContent: "center",
@@ -686,13 +731,10 @@ const styles = StyleSheet.create({
   },
   formBox: {
     backgroundColor: "rgba(255, 255, 255, 0.97)",
-    borderRadius: 24,
+    borderRadius: 30,
     padding: 24,
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 10,
-    },
+    shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.1,
     shadowRadius: 20,
     elevation: 10,
@@ -705,15 +747,11 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#f472b6",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 16,
-    shadowColor: "#f472b6",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    shadowColor: themeColors.color4,
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
@@ -751,7 +789,7 @@ const styles = StyleSheet.create({
     height: 50,
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    borderRadius: 14,
+    borderRadius: 15,
     paddingHorizontal: 16,
     fontSize: 15,
     backgroundColor: "#ffffff",
@@ -761,7 +799,7 @@ const styles = StyleSheet.create({
     height: 50,
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    borderRadius: 14,
+    borderRadius: 15,
     paddingHorizontal: 16,
     fontSize: 15,
     backgroundColor: "#ffffff",
@@ -774,7 +812,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   datePlaceholder: {
-    color: "#9ca3af",
+    color: "#aaa",
     fontSize: 15,
   },
   ageText: {
@@ -789,7 +827,7 @@ const styles = StyleSheet.create({
     height: 50,
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    borderRadius: 14,
+    borderRadius: 15,
     paddingHorizontal: 16,
     backgroundColor: "#ffffff",
   },
@@ -820,9 +858,9 @@ const styles = StyleSheet.create({
   genderButton: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#fce7f3",
+    borderColor: "#f0f0f0",
     backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
@@ -830,13 +868,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   genderButtonSelected: {
-    backgroundColor: "#f472b6",
-    borderColor: "#f472b6",
+    backgroundColor: themeColors.color2,
+    borderColor: themeColors.color2,
   },
   genderButtonText: {
     fontSize: 15,
     fontWeight: "500",
-    color: "#f472b6",
+    color: themeColors.color2,
   },
   genderButtonTextSelected: {
     color: "#ffffff",
@@ -844,7 +882,7 @@ const styles = StyleSheet.create({
   errorContainer: {
     backgroundColor: "#fef2f2",
     padding: 12,
-    borderRadius: 14,
+    borderRadius: 15,
     borderWidth: 1,
     borderColor: "#fecaca",
     flexDirection: "row",
@@ -857,14 +895,11 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   signUpButton: {
-    borderRadius: 14,
+    borderRadius: 15,
     overflow: "hidden",
     marginTop: 8,
-    shadowColor: "#f472b6",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    shadowColor: themeColors.color4,
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
@@ -893,7 +928,7 @@ const styles = StyleSheet.create({
   },
   loginLink: {
     fontSize: 14,
-    color: "#f472b6",
+    color: themeColors.color2,
     fontWeight: "600",
   },
   modalOverlay: {
@@ -907,8 +942,8 @@ const styles = StyleSheet.create({
   modalContainer: {
     width: "100%",
     maxHeight: "80%",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
     overflow: "hidden",
   },
   calendarContainer: {
@@ -961,11 +996,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   selectedScrollItem: {
-    shadowColor: "#f472b6",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    shadowColor: themeColors.color4,
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
@@ -1002,11 +1034,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   daySelected: {
-    shadowColor: "#f472b6",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    shadowColor: themeColors.color4,
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
@@ -1022,13 +1051,10 @@ const styles = StyleSheet.create({
   },
   modalDoneBtn: {
     margin: 20,
-    borderRadius: 14,
+    borderRadius: 15,
     overflow: "hidden",
-    shadowColor: "#f472b6",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    shadowColor: themeColors.color4,
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,

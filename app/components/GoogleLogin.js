@@ -13,7 +13,7 @@ import messaging from "@react-native-firebase/messaging";
 import { API_AXIOS } from "../api/axiosInstance";
 
 GoogleSignin.configure({
-  webClientId: '242615216218-7oqfjrdn5tlvo5cd7bb78a38tu2d92f8.apps.googleusercontent.com',
+  webClientId: '709069936897-t3hh04bo2f96ai5lqsv6ddgq9chj4aj9.apps.googleusercontent.com',
   scopes: ['profile', 'email'],
   offlineAccess: true,
 });

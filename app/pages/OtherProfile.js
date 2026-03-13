@@ -6,13 +6,18 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
+  Dimensions,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import Footer from "../components/footer";
 import Header from "../components/header";
 import VideoCards from "../components/videoCards";
+import { themeColors } from "../../app/const/color";
+
+const { width } = Dimensions.get("window");
 
 export default function OtherProfileScreen() {
   const router = useRouter();
@@ -46,11 +51,10 @@ export default function OtherProfileScreen() {
 
         const data =
           UserItem?.userData &&
-            typeof UserItem.userData === "string" &&
-            JSON.parse(UserItem.userData).totalFollowers
+          typeof UserItem.userData === "string" &&
+          JSON.parse(UserItem.userData).totalFollowers
             ? JSON.parse(UserItem.userData)
             : await fetchUserFromAPI(followToUserID);
-
         if (data) {
           setProfileData({
             userID: data.userID,
@@ -130,7 +134,7 @@ export default function OtherProfileScreen() {
         {
           chatType: "private",
           createdBy: currentUserID,
-          chatWith: profileData.userID
+          chatWith: profileData.userID,
         }
       );
 
@@ -170,8 +174,8 @@ export default function OtherProfileScreen() {
   if (!profileData) {
     return (
       <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color="#000" />
-        <Text>Loading Profile...</Text>
+        <ActivityIndicator size="large" color={themeColors.color2} />
+        <Text style={styles.loaderText}>Loading Profile...</Text>
       </View>
     );
   }
@@ -179,197 +183,262 @@ export default function OtherProfileScreen() {
   return (
     <>
       <Header />
-      <View style={styles.container}>
-        <View style={styles.profileContainer}>
-          <Image
-            source={
-              profileData.profileImage.startsWith("set-default")
-                ? profileData.profileImage === "set-default-2"
-                  ? require("../../assets/images/profile-female.jpg")
-                  : require("../../assets/images/profile.jpg")
-                : { uri: profileData.profileImage }
-            }
-            style={[styles.profileImage, { borderColor: isFollowing ? "#00bb00" : "#bb0000", }]}
-          />
+      <LinearGradient
+        colors={["#ffffff", "#fff5f7"]}
+        style={styles.gradientContainer}
+      >
+        <View style={styles.container}>
+          {/* Profile Header */}
+          <View style={styles.profileContainer}>
+            <Image
+              source={
+                profileData.profileImage.startsWith("set-default")
+                  ? profileData.profileImage === "set-default-2"
+                    ? require("../../assets/images/profile.jpg")
+                    : require("../../assets/images/profile.jpg")
+                  : { uri: profileData.profileImage }
+              }
+              style={[
+                styles.profileImage,
+                {
+                  borderColor: isFollowing ? themeColors.color1 : themeColors.color2,
+                },
+              ]}
+            />
 
-          <View style={styles.statsContainer}>
-            <TouchableOpacity>
-              <Text style={styles.statsText}>
-                {profileData.posts}
-                {"\n"}Posts
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.statsContainer}>
+              <TouchableOpacity style={styles.statItem}>
+                <Text style={styles.statNumber}>{profileData.posts}</Text>
+                <Text style={styles.statLabel}>Posts</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.statItem}
+                onPress={() =>
+                  router.push({
+                    pathname: "../pages/followers",
+                    params: { userID: profileData.userID },
+                  })
+                }
+              >
+                <Text style={styles.statNumber}>{profileData.followers}</Text>
+                <Text style={styles.statLabel}>Followers</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.statItem}
+                onPress={() =>
+                  router.push({
+                    pathname: "../pages/UserFollowing",
+                    params: { userID: profileData.userID },
+                  })
+                }
+              >
+                <Text style={styles.statNumber}>{profileData.following}</Text>
+                <Text style={styles.statLabel}>Following</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Bio Section */}
+          <View style={styles.bioContainer}>
+            <Text style={styles.username}>{profileData.username}</Text>
+            <Text style={styles.bio}>{profileData.bio}</Text>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={styles.profileButtonContainer}>
             <TouchableOpacity
-              onPress={() =>
-                router.push({
-                  pathname: "../pages/followers",
-                  params: { userID: profileData.userID },
-                })
-              }
+              onPress={isFollowing ? unfollowUser : followUser}
+              style={styles.buttonWrapper}
+              activeOpacity={0.8}
             >
-              <Text style={styles.statsText}>
-                {profileData.followers}
-                {"\n"}Followers
-              </Text>
+              <LinearGradient
+                colors={
+                  isFollowing
+                    ? ["#ff6b6b", "#ee5a5a"] 
+                    : [themeColors.color2, themeColors.color4]
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.gradientButton}
+              >
+                <Text style={styles.buttonText}>
+                  {isFollowing ? "Unfollow" : "Follow"}
+                </Text>
+              </LinearGradient>
             </TouchableOpacity>
+
             <TouchableOpacity
-              onPress={() =>
-                router.push({
-                  pathname: "../pages/UserFollowing",
-                  params: { userID: profileData.userID },
-                })
-              }
+              onPress={createNewChat}
+              style={styles.buttonWrapper}
+              disabled={creatingChat}
+              activeOpacity={0.8}
             >
-              <Text style={styles.statsText}>
-                {profileData.following}
-                {"\n"}Following
-              </Text>
+              <LinearGradient
+                colors={[themeColors.color1, themeColors.color2]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.gradientButton}
+              >
+                {creatingChat ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text style={styles.buttonText}>Message</Text>
+                )}
+              </LinearGradient>
             </TouchableOpacity>
           </View>
-        </View>
 
-        <View style={styles.bioContainer}>
-          <Text style={styles.username}>{profileData.username}</Text>
-          <Text style={styles.bio}>{profileData.bio}</Text>
-        </View>
+          {/* Divider */}
+          <View style={styles.divider}>
+            <LinearGradient
+              colors={[themeColors.color1, themeColors.color2]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.dividerLine}
+            />
+            <Text style={styles.dividerText}>Posts</Text>
+            <LinearGradient
+              colors={[themeColors.color2, themeColors.color1]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.dividerLine}
+            />
+          </View>
 
-        <View style={styles.profileButtonContainer}>
-          <TouchableOpacity
-            onPress={isFollowing ? unfollowUser : followUser}
-            style={styles.followButton}
-          >
-            <Text style={styles.buttonText}>
-              {isFollowing ? "Unfollow" : "Follow"}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={createNewChat}
-            style={styles.messageButton}
-            disabled={creatingChat}
-          >
-            {creatingChat ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text style={styles.buttonTextt}>Message</Text>
-            )}
-          </TouchableOpacity>
+          {/* Video Grid */}
+          <View style={styles.containerVideo}>
+            <VideoCards userID={profileData.userID} />
+          </View>
         </View>
-
-        <View style={styles.divider}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>Posts</Text>
-          <View style={styles.dividerLine} />
-        </View>
-
-        <View style={styles.containerVideo}>
-          <VideoCards userID={profileData.userID} />
-        </View>
-      </View>
+      </LinearGradient>
       <Footer />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  containerVideo: {
-    // justifyContent: "center",
-    // alignItems: "center",
-    // height: "60%",
-    alignItems: "center",
+  gradientContainer: {
     flex: 1,
-    justifyContent: "center",
   },
   container: {
     flex: 1,
-    backgroundColor: "#fff",
-    padding: 10,
+    paddingHorizontal: 16,
+    paddingTop: 10,
   },
   loaderContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: "#fff",
+  },
+  loaderText: {
+    marginTop: 10,
+    color: themeColors.color2,
+    fontSize: 16,
   },
   profileContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginVertical: 10,
+    marginVertical: 20,
   },
   profileImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    marginRight: 20,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     borderWidth: 3,
+    marginRight: 20,
   },
   statsContainer: {
     flexDirection: "row",
     justifyContent: "space-around",
     flex: 1,
   },
-  statsText: {
-    textAlign: "center",
-    fontSize: 16,
+  statItem: {
+    alignItems: "center",
+    backgroundColor: "#f9f9f9",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    minWidth: 70,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  statNumber: {
+    fontSize: 18,
     fontWeight: "bold",
+    color: "#333",
+  },
+  statLabel: {
+    fontSize: 12,
+    color: "#777",
+    marginTop: 2,
   },
   username: {
-    fontSize: 20,
-    fontWeight: "bold",
-    textAlign: "left",
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#333",
+    marginBottom: 4,
   },
   bioContainer: {
-    paddingHorizontal: 15,
-    paddingBottom: 20,
-    marginTop: 10,
+    paddingHorizontal: 4,
+    paddingBottom: 16,
   },
   bio: {
     fontSize: 14,
-    textAlign: "left",
+    color: "#555",
     lineHeight: 20,
-    marginTop: 4,
   },
   profileButtonContainer: {
     flexDirection: "row",
-    justifyContent: "space-around",
-    marginTop: 10,
+    justifyContent: "space-between",
+    marginTop: 8,
+    marginBottom: 20,
   },
-  followButton: {
-    backgroundColor: "#e91e63",
-    borderColor: "#e91e63",
-    borderWidth: 2,
-    padding: 10,
-    borderRadius: 25,
-    width: 150,
-    alignItems: "center",
+  buttonWrapper: {
+    flex: 1,
+    marginHorizontal: 6,
+    borderRadius: 30,
+    overflow: "hidden",
+    shadowColor: themeColors.color4,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
   },
-  messageButton: {
-    backgroundColor: "transparent",
-    padding: 10,
-    borderColor: "#e91e63",
-    borderWidth: 2,
-    borderRadius: 25,
-    width: 150,
+  gradientButton: {
+    paddingVertical: 12,
     alignItems: "center",
+    justifyContent: "center",
   },
   buttonText: {
     color: "#fff",
-    fontWeight: "bold",
-  },
-  buttonTextt: {
-    color: "#e91e63",
-    fontWeight: "bold",
+    fontWeight: "700",
+    fontSize: 16,
   },
   divider: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 10,
+    marginVertical: 16,
   },
   dividerLine: {
     flex: 1,
-    height: 1,
-    backgroundColor: "black",
+    height: 2,
+    borderRadius: 2,
   },
   dividerText: {
     width: 70,
     textAlign: "center",
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#555",
+  },
+  containerVideo: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
   },
 });

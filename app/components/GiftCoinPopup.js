@@ -13,6 +13,7 @@ import { useDispatch } from "react-redux";
 import { requestRefresh, updateFromTransaction } from "../Redux/coinSlice";
 import { sendCoins } from "../api/coinApi";
 import { useQueryClient } from "@tanstack/react-query";
+import { themeColors } from "../const/color";
 
 const GiftCoinPopup = ({ visible, onClose, receiverId, onSuccess, onSend }) => {
   const dispatch = useDispatch();
@@ -98,28 +99,27 @@ const GiftCoinPopup = ({ visible, onClose, receiverId, onSuccess, onSend }) => {
                 ]}
                 onPress={() => setSelectedAmount(amount)}
               >
-                <Text style={styles.coinText}>{amount} coins</Text>
+                <Text style={[styles.coinText,{ color:selectedAmount === amount ? "#fff":themeColors.color4}]}>{amount} coins</Text>
               </TouchableOpacity>
             ))}
           </View>
 
           <View style={styles.buttonContainer}>
             <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
-              <Text style={styles.buttonText}>Cancel</Text>
+              <Text style={[styles.buttonText,{color:themeColors.color2}]}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
                 styles.sendButton,
                 (!selectedAmount || loading) && styles.disabledButton,
               ]}
-              e
               onPress={handleSend}
               disabled={!selectedAmount || loading}
             >
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.buttonText}>Send Gift</Text>
+                <Text style={[styles.buttonText,{color:'#fff'}]}>Send Gift</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -147,12 +147,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 5,
+    color: themeColors.color4,
   },
   subtitle: {
     fontSize: 16,
     textAlign: "center",
     marginBottom: 20,
-    color: "#666",
+    color: "#4a4a4a",
   },
   coinOptions: {
     flexDirection: "row",
@@ -164,35 +165,38 @@ const styles = StyleSheet.create({
     width: "30%",
     padding: 8,
     marginVertical: 5,
-    backgroundColor: "#f0f0f0",
+    backgroundColor:"#fff",
     borderRadius: 8,
     alignItems: "center",
+        borderWidth: 1,
+    borderColor: themeColors.color4,
   },
   selectedCoinButton: {
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#fe2146",
+    backgroundColor: themeColors.color4,
+
   },
   coinText: {
     fontSize: 14,
     fontWeight: "bold",
+    color: themeColors.color4,
   },
   buttonContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
   },
   cancelButton: {
-    backgroundColor: "#fe2146",
+    // backgroundColor: themeColors.color2,
     padding: 12,
     borderRadius: 8,
     flex: 1,
     borderWidth: 1,
     marginRight: 10,
     alignItems: "center",
-    borderColor: "#fe2146",
+    borderColor: themeColors.color2,
+    borderWidth:1
   },
   sendButton: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: themeColors.color4,
     padding: 12,
     borderRadius: 8,
     flex: 1,
@@ -202,7 +206,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#cccccc",
   },
   buttonText: {
-    color: "white",
+    color: "#000",
     fontWeight: "bold",
   },
 });

@@ -10,13 +10,13 @@ import {
   TouchableOpacity,
   Alert,
   StyleSheet,
-  Image,
   Animated,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
+  StatusBar,
 } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import axios from "axios";
@@ -27,11 +27,16 @@ import GoogleLogin from "../components/GoogleLogin";
 import { useSocket } from "../services/SocketContext";
 import messaging from "@react-native-firebase/messaging";
 import { API_AXIOS } from "../api/axiosInstance";
+import { color, themeColors } from "../const/color";
 
 export default function LoginScreen() {
   const router = useRouter();
   const [email, setEmail] = useState("testing@dev.com");
   const [password, setPassword] = useState("testing@dev.com");
+  // const [email, setEmail] = useState("tttt@gmail.com");
+  // const [password, setPassword] = useState("tttttttt");
+  // const [email, setEmail] = useState("test@test");
+  // const [password, setPassword] = useState("test@test");
   // const [email, setEmail] = useState("");
   // const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -70,12 +75,11 @@ export default function LoginScreen() {
       await login_(email, password);
     } catch (err) {
       console.log(err);
-
       Alert.alert("Error", "Something went wrong. Please try again.");
       setIsValidating(false);
     }
   };
-  
+
   const login_ = async (userEmail, userPassword) => {
     let data = JSON.stringify({
       userEmail: userEmail,
@@ -138,7 +142,6 @@ export default function LoginScreen() {
       })
       .catch(function (error) {
         console.log("errorrrr", error);
-
         if (error.response && error.response?.status === 400) {
           setError(error.response.data.msg);
         }
@@ -149,7 +152,7 @@ export default function LoginScreen() {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <LinearGradient
-        colors={["#fdf2f8", "#ffffff", "#fef7ed"]}
+        colors={[themeColors.color3, themeColors.color1, themeColors.color2]}
         style={styles.container}
       >
         <KeyboardAvoidingView
@@ -161,14 +164,20 @@ export default function LoginScreen() {
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
+               <StatusBar barStyle="dark-content" backgroundColor={themeColors.color3} />
             <View style={styles.formBox}>
               {/* Header */}
               <View style={styles.header}>
-                <Animated.View style={styles.iconContainer}>
-                  <FontistoIcons name="person" size={40} color="#fff" />
-                </Animated.View>
+                <LinearGradient
+                  colors={[themeColors.color1, themeColors.color2]}
+                  style={styles.iconContainer}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                >
+                  <FontistoIcons name="person" size={30} color="#fff" />
+                </LinearGradient>
                 <Text style={styles.welcomeText}>Welcome Back!</Text>
-                <Text style={styles.title}>Sign In</Text>
+                <Text style={styles.title}>Sign in to your account</Text>
               </View>
 
               {/* Form Fields */}
@@ -181,15 +190,15 @@ export default function LoginScreen() {
                   ]}
                 >
                   <Ionicons
-                    name="mail"
+                    name="mail-outline"
                     size={20}
-                    color={isFocused.email ? "#ec4899" : "#f472b6"}
+                    color={isFocused.email ? themeColors.color1 : "#aaa"}
                     style={styles.inputIcon}
                   />
                   <TextInput
                     style={styles.input}
                     placeholder="Email Address"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor="#aaa"
                     keyboardType="email-address"
                     autoCapitalize="none"
                     value={email}
@@ -210,15 +219,15 @@ export default function LoginScreen() {
                   ]}
                 >
                   <Ionicons
-                    name="key"
+                    name="lock-closed-outline"
                     size={20}
-                    color={isFocused.password ? "#ec4899" : "#f472b6"}
+                    color={isFocused.password ? themeColors.color1 : "#aaa"}
                     style={styles.inputIcon}
                   />
                   <TextInput
                     style={styles.input}
                     placeholder="Password"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor="#aaa"
                     secureTextEntry={!showPassword}
                     value={password}
                     onChangeText={(text) => {
@@ -233,9 +242,9 @@ export default function LoginScreen() {
                     style={styles.eyeIcon}
                   >
                     <Ionicons
-                      name={showPassword ? "eye-off" : "eye"}
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
                       size={20}
-                      color={isFocused.password ? "#ec4899" : "#9ca3af"}
+                      color={isFocused.password ? themeColors.color1 : "#aaa"}
                     />
                   </TouchableOpacity>
                 </View>
@@ -249,7 +258,7 @@ export default function LoginScreen() {
                       { useNativeDriver: true }
                     )}
                   >
-                    <Ionicons name="alert-circle" size={16} color="#dc2626" />
+                    <Ionicons name="alert-circle" size={18} color="#ff6b6b" />
                     <Text style={styles.errorText}>{error}</Text>
                   </Animated.View>
                 ) : null}
@@ -265,7 +274,7 @@ export default function LoginScreen() {
                   activeOpacity={0.8}
                 >
                   <LinearGradient
-                    colors={["#f472b6", "#ec4899"]}
+                    colors={[themeColors.color1, themeColors.color2]}
                     style={styles.buttonGradient}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
@@ -296,15 +305,6 @@ export default function LoginScreen() {
 
                 {/* Social Login Buttons */}
                 <View style={styles.socialContainer}>
-                  {/* <TouchableOpacity
-                    style={styles.socialButton}
-                    activeOpacity={0.7}
-                    onPress={() => Linking.openURL("https://api-dating-app.iceweb.in/api/v1/users/google-login")}
-                  >
-                    <Ionicons name="logo-google" size={30} color="#ea4335" />
-                    
-                  </TouchableOpacity> */}
-
                   <GoogleLogin />
                 </View>
 
@@ -338,94 +338,70 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: 20,
-    paddingVertical: 40,
+    paddingVertical: 20,
   },
   formBox: {
-    backgroundColor: "rgba(255, 255, 255, 0.98)",
-    borderRadius: 24,
-    padding: 32,
+    backgroundColor: "rgba(255, 255, 255, 0.95)",
+    borderRadius: 28,
+    padding: 24,
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 10,
-    },
+    shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowRadius: 20,
+    elevation: 10,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.3)",
   },
   header: {
     alignItems: "center",
-    marginBottom: 32,
+    marginBottom: 24,
   },
   iconContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: "#f472b6",
+    width: 70,
+    height: 70,
+    borderRadius: 20,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 16,
-    shadowColor: "#f472b6",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    shadowColor: themeColors.color1,
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowRadius: 12,
     elevation: 8,
   },
   welcomeText: {
-    fontSize: 18,
-    color: "#6b7280",
+    fontSize: 24,
+    fontWeight: "600",
+    color: "#1e2a3a",
     marginBottom: 4,
-    textAlign: "center",
-    fontFamily: "sans-serif-medium",
   },
   title: {
-    fontSize: 32,
-    fontWeight: "bold",
-    color: "#374151",
-    marginBottom: 8,
-    textAlign: "center",
-    fontFamily: "sans-serif-medium",
-  },
-  subtitle: {
     fontSize: 16,
-    color: "#6b7280",
-    textAlign: "center",
-    fontFamily: "sans-serif",
+    color: "#666",
+    fontWeight: "400",
   },
   formContainer: {
-    gap: 12,
+    gap: 16,
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    height: 56,
-    borderWidth: 2,
-    borderColor: "#fce7f3",
-    borderRadius: 28,
-    paddingHorizontal: 20,
-    backgroundColor: "#ffffff",
+    height: 52,
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: "#e0e0e0",
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
     shadowRadius: 4,
     elevation: 2,
-    transitionProperty: "border-color",
-    transitionDuration: "300ms",
   },
   inputContainerFocused: {
-    borderColor: "#ec4899",
-    shadowColor: "#ec4899",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.2,
+    borderColor: themeColors.color1,
+    shadowColor: themeColors.color1,
+    shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 4,
   },
@@ -434,124 +410,98 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 16,
-    color: "#374151",
-    fontFamily: "sans-serif",
+    fontSize: 15,
+    color: "#1e2a3a",
+    paddingVertical: 12,
   },
   eyeIcon: {
-    padding: 4,
+    padding: 6,
   },
   errorContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fef2f2",
+    backgroundColor: "#ffebee",
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 28,
-    borderWidth: 1,
-    borderColor: "#fecaca",
+    borderRadius: 12,
     gap: 8,
+    borderWidth: 1,
+    borderColor: "#ffcdd2",
   },
   errorText: {
-    color: "#dc2626",
+    color: "#d32f2f",
     fontSize: 14,
-    textAlign: "center",
     fontWeight: "500",
-    fontFamily: "sans-serif-medium",
+    flex: 1,
   },
   loginButton: {
-    borderRadius: 28,
+    borderRadius: 16,
     overflow: "hidden",
-    shadowColor: "#f472b6",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    marginTop: 8,
+    shadowColor: themeColors.color1,
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowRadius: 12,
     elevation: 8,
   },
   loginButtonDisabled: {
-    opacity: 0.7,
+    opacity: 0.6,
   },
   buttonGradient: {
-    paddingVertical: 18,
+    paddingVertical: 16,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 8,
   },
   buttonText: {
-    color: "#ffffff",
-    fontSize: 18,
-    fontWeight: "bold",
-    fontFamily: "sans-serif-medium",
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
   },
   forgotContainer: {
     alignItems: "center",
-    marginTop: 8,
+    marginTop: 4,
   },
   forgotText: {
-    fontSize: 16,
-    color: "#f472b6",
-    fontWeight: "600",
-    fontFamily: "sans-serif-medium",
+    fontSize: 15,
+    color: themeColors.color1,
+    fontWeight: "500",
   },
   dividerContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginVertical: 10,
+    marginVertical: 8,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: "#e5e7eb",
+    backgroundColor: "#ddd",
   },
   dividerText: {
-    marginHorizontal: 16,
+    marginHorizontal: 12,
     fontSize: 14,
-    color: "#9ca3af",
+    color: "#888",
     fontWeight: "500",
-    fontFamily: "sans-serif-medium",
   },
   socialContainer: {
     flexDirection: "row",
     justifyContent: "center",
-    gap: 20,
-    marginBottom: 24,
-  },
-  socialButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#ffffff",
-    borderWidth: 2,
-    borderColor: "#f3f4f6",
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    marginBottom: 8,
   },
   signUpContainer: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    marginTop: 8,
   },
   signUpText: {
-    fontSize: 16,
-    color: "#6b7280",
-    fontFamily: "sans-serif",
+    fontSize: 15,
+    color: "#555",
   },
   signUpLink: {
-    fontSize: 16,
-    color: "#f472b6",
+    fontSize: 15,
+    color: themeColors.color2,
     fontWeight: "600",
-    fontFamily: "sans-serif-medium",
   },
 });

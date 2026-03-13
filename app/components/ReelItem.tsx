@@ -37,6 +37,8 @@ const { width, height } = Dimensions.get("window");
 import { useSocket } from "../services/SocketContext";
 import { useUserTotalCoins } from "../api/coinApi";
 import { myConsole } from "../utils/myConsole";
+import { LinearGradient } from "expo-linear-gradient";
+import { themeColors } from "../const/color";
 const BASE_URL =
   process.env.EXPO_PUBLIC_API_BASE_URL || "https://api-dating-app.iceweb.in";
 const MAX_CACHE_FILES = 2;
@@ -87,7 +89,7 @@ const ReelItem = React.memo(
     const [isReport, setIsReport] = useState(false);
     const videoUrl = useMemo(
       () => `${BASE_URL}/reels${item.filepath}`,
-      [item.filepath]
+      [item.filepath],
     );
     const currentUserID = useMemo(() => currentUser.userID, [currentUser]);
     const [activeChatID, setActiveChatID] = useState(null);
@@ -102,7 +104,7 @@ const ReelItem = React.memo(
             createdBy: currentUserID,
             chatWith: item.userID,
           },
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` } },
         );
 
         const chatData = response.data.success
@@ -114,7 +116,7 @@ const ReelItem = React.memo(
       } catch (err) {
         console.error(
           "❌ createOrGetChat error:",
-          err?.response?.data || err.message
+          err?.response?.data || err.message,
         );
         return null;
       }
@@ -146,13 +148,13 @@ const ReelItem = React.memo(
               receiverId: item.userID,
               count: amount,
             },
-            { headers: { Authorization: `Bearer ${token}` } }
+            { headers: { Authorization: `Bearer ${token}` } },
           );
           console.log("💰 Coin send response:", res.data);
         } catch (err) {
           console.error(
             "❌ Coin API failed:",
-            err.response?.data || err.message
+            err.response?.data || err.message,
           );
           return;
         }
@@ -296,7 +298,7 @@ const ReelItem = React.memo(
     // Debounced status update
     const handlePlaybackStatusUpdate = useCallback(
       debounce((status) => setStatus(status), 200),
-      []
+      [],
     );
 
     // Share video
@@ -317,7 +319,7 @@ const ReelItem = React.memo(
         if (!currentUserID || !item.reelId) return;
         try {
           const response = await axios.get(
-            `${BASE_URL}/api/v1/reels/interaction-status/${item.reelId}/${currentUserID}`
+            `${BASE_URL}/api/v1/reels/interaction-status/${item.reelId}/${currentUserID}`,
           );
           setIsLiked(response.data.data.isLiked);
           setTotalLikes(item.likes || 0);
@@ -338,10 +340,9 @@ const ReelItem = React.memo(
         }
         try {
           const response = await axios.get(
-            `${BASE_URL}/api/v1/reels/get-all-comments/${item.reelId}?page=${page}&limit=10`
+            `${BASE_URL}/api/v1/reels/get-all-comments/${item.reelId}?page=${page}&limit=10`,
           );
           const comments = response.data.data;
-          myConsole("commentsvvv", comments);
           setVideoComments((prev) => {
             const existingIds = new Set(prev.map((c) => c.commentId));
             return [
@@ -356,7 +357,7 @@ const ReelItem = React.memo(
           setIsCommentLoaded(true);
         }
       },
-      [item.reelId]
+      [item.reelId],
     );
 
     // Like / Dislike functions
@@ -452,12 +453,12 @@ const ReelItem = React.memo(
         const response = await axios.post(
           `${BASE_URL}/api/v1/reels/delete-comment`,
           { commentId: String(deleteCommentID) },
-          { headers: { "Content-Type": "application/json" } }
+          { headers: { "Content-Type": "application/json" } },
         );
 
         if (response.data.status) {
           setVideoComments((prev) =>
-            prev.filter((c) => String(c.commentId) !== String(deleteCommentID))
+            prev.filter((c) => String(c.commentId) !== String(deleteCommentID)),
           );
           toast.show("Comment deleted successfully", { type: "success" });
         } else {
@@ -516,7 +517,7 @@ const ReelItem = React.memo(
             commentId: editingCommentId,
             commentText: editCommentText.trim(),
           },
-          { headers: { "Content-Type": "application/json" } }
+          { headers: { "Content-Type": "application/json" } },
         );
 
         console.log("✅ Edit API response:", response.data);
@@ -531,8 +532,8 @@ const ReelItem = React.memo(
                     commentText: editCommentText.trim(),
                     updatedAt: new Date().toISOString(),
                   }
-                : comment
-            )
+                : comment,
+            ),
           );
 
           toast.show("Comment updated successfully", { type: "success" });
@@ -597,7 +598,7 @@ const ReelItem = React.memo(
       }
       try {
         const response = await axios.get(
-          `${BASE_URL}/api/v1/reels/get-all-comments/${item.reelId}?page=${pageNumber}&limit=10`
+          `${BASE_URL}/api/v1/reels/get-all-comments/${item.reelId}?page=${pageNumber}&limit=10`,
         );
 
         // Remove duplicates using commentId if needed
@@ -605,7 +606,7 @@ const ReelItem = React.memo(
         setVideoComments((prev) => {
           const existingIds = new Set(prev.map((c) => c.commentId));
           const filtered = newComments.filter(
-            (c) => !existingIds.has(c.commentId)
+            (c) => !existingIds.has(c.commentId),
           );
           return [...prev, ...filtered];
         });
@@ -631,7 +632,7 @@ const ReelItem = React.memo(
       >
         {loading || !videoUrl ? (
           <View style={styles.loader}>
-            <ActivityIndicator size="large" color="#fff" />
+            <ActivityIndicator size="large" color={themeColors.color2} />
           </View>
         ) : (
           <Pressable onPress={togglePlayback} style={styles.videoContainer}>
@@ -713,14 +714,21 @@ const ReelItem = React.memo(
             {currentUserID && currentUserID !== item.userID && (
               <>
                 <TouchableOpacity
-                  style={styles.giftButton}
                   onPress={() => {
                     setShowGiftPopup(true);
                   }}
                 >
-                  <Text style={styles.giftButtonText}>🎁 Send Gift </Text>
+                  <LinearGradient
+                    colors={[
+                      themeColors.color3,
+                      themeColors.color1,
+                      themeColors.color2,
+                    ]}
+                    style={styles.giftButton}
+                  >
+                    <Text style={styles.giftButtonText}>🎁 Send Gift </Text>
+                  </LinearGradient>
                 </TouchableOpacity>
-
                 <GiftCoinPopup
                   visible={showGiftPopup}
                   onClose={() => setShowGiftPopup(false)}
@@ -760,8 +768,8 @@ const ReelItem = React.memo(
                         uri: `${BASE_URL}${item.profilePic}`,
                       }
                     : item.userGender === 2
-                    ? require("../../assets/images/profile-female.jpg")
-                    : require("../../assets/images/profile.jpg")
+                      ? require("../../assets/images/profile-female.jpg")
+                      : require("../../assets/images/profile.jpg")
                 }
                 style={styles.profileImage}
               />
@@ -781,7 +789,13 @@ const ReelItem = React.memo(
               >
                 {item?.userName || item?.userFirstName || "Default Text"}
               </Text>
-              <TouchableOpacity onPress={() => setExpanded(!expanded)}>
+              <TouchableOpacity
+                onPress={() => setExpanded(!expanded)}
+                style={{
+                  alignSelf: "flex-start",
+                  width: "60%",
+                }}
+              >
                 <Text
                   style={styles.truncatedDescription}
                   numberOfLines={expanded ? 0 : 2}
@@ -824,8 +838,8 @@ const ReelItem = React.memo(
                         currentUser.profilePic
                           ? { uri: `${BASE_URL}${currentUser.profilePic}` }
                           : currentUser.userGender == 2
-                          ? require("../../assets/images/profile-female.jpg")
-                          : require("../../assets/images/profile.jpg")
+                            ? require("../../assets/images/profile-female.jpg")
+                            : require("../../assets/images/profile.jpg")
                       }
                       style={[styles.profilePic, { marginRight: 0 }]}
                     />
@@ -945,8 +959,8 @@ const ReelItem = React.memo(
                                           uri: `${BASE_URL}${item.profilePic}`,
                                         }
                                       : item.userGender == 2
-                                      ? require("../../assets/images/profile-female.jpg")
-                                      : require("../../assets/images/profile.jpg")
+                                        ? require("../../assets/images/profile-female.jpg")
+                                        : require("../../assets/images/profile.jpg")
                                   }
                                   style={styles.profilePic}
                                 />
@@ -1037,8 +1051,8 @@ const ReelItem = React.memo(
                         currentUser.profilePic
                           ? { uri: `${BASE_URL}${currentUser.profilePic}` }
                           : currentUser.userGender == 2
-                          ? require("../../assets/images/profile-female.jpg")
-                          : require("../../assets/images/profile.jpg")
+                            ? require("../../assets/images/profile-female.jpg")
+                            : require("../../assets/images/profile.jpg")
                       }
                       style={[styles.profilePic, { marginRight: 0 }]}
                     />
@@ -1091,21 +1105,25 @@ const ReelItem = React.memo(
             <View style={styles.deletedOverlay}>
               <TouchableWithoutFeedback onPress={() => {}}>
                 <View style={styles.deleteCommentModal}>
-                  <Text style={styles.commentHeader}>Delete Comment</Text>
-                  <Text style={styles.commentDescription}>
+                  <Text style={styles.deleteCommentHeader}>Delete Comment</Text>
+                  <Text style={styles.deleteCommentDescription}>
                     Are you sure you want to delete this comment?
                   </Text>
-                  <View style={styles.commentDeleteContainer}>
+                  <View style={styles.deleteCommentActions}>
                     <TouchableOpacity
+                      style={styles.cancelButton}
                       onPress={() => {
                         setShowDeleteCommentModal(false);
                         setDeleteCommentID(null);
                       }}
                     >
-                      <Text style={styles.cancelButtons}>Cancel</Text>
+                      <Text style={styles.cancelButtonText}>Cancel</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={deleteComment}>
-                      <Text style={styles.deleteButton}>Delete</Text>
+                    <TouchableOpacity
+                      style={styles.deleteButton}
+                      onPress={deleteComment}
+                    >
+                      <Text style={styles.deleteButtonText}>Delete</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -1123,7 +1141,6 @@ const ReelItem = React.memo(
         >
           <Pressable style={styles.modalOverlay} onPress={closeMoreOptions}>
             <View style={styles.modalContainer}>
-              {/* Add other options as needed */}
               <View style={styles.modalOptionRow}>
                 <TouchableOpacity
                   style={styles.optionButton}
@@ -1132,9 +1149,13 @@ const ReelItem = React.memo(
                   <MaterialCommunityIcons
                     name="delete-outline"
                     size={24}
-                    color="red"
+                    color={themeColors.color1}
                   />
-                  <Text style={styles.modalText}>Delete</Text>
+                  <Text
+                    style={[styles.modalText, { color: themeColors.color1 }]}
+                  >
+                    Delete
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -1148,7 +1169,7 @@ const ReelItem = React.memo(
       prev.item.filepath === next.item.filepath &&
       prev.shouldPlay === next.shouldPlay
     );
-  }
+  },
 );
 
 // Utility debounce function
@@ -1486,17 +1507,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     textAlign: "center",
   },
-  deleteButton: {
-    backgroundColor: "#FF4C4C",
-    color: "#fff",
-    paddingVertical: 12,
-    paddingHorizontal: 25,
-    borderRadius: 30,
-    fontSize: 16,
-    fontWeight: "600",
-    overflow: "hidden",
-    textAlign: "center",
-  },
   optionsOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.4)",
@@ -1557,5 +1567,48 @@ const styles = StyleSheet.create({
       textAlign: "center",
       marginBottom: 10,
     },
+  },
+  deleteCommentHeader: {
+    fontSize: 20,
+    fontWeight: "700",
+    marginBottom: 10,
+    color: "#333",
+  },
+  deleteCommentDescription: {
+    fontSize: 16,
+    color: "#666",
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  deleteCommentActions: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: "100%",
+  },
+  cancelButton: {
+    backgroundColor: "#f0f0f0",
+    paddingVertical: 12,
+    paddingHorizontal: 25,
+    borderRadius: 30,
+    flex: 0.45,
+    alignItems: "center",
+  },
+  cancelButtonText: {
+    color: "#333",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  deleteButton: {
+    backgroundColor: themeColors.color1,
+    paddingVertical: 12,
+    paddingHorizontal: 25,
+    borderRadius: 30,
+    flex: 0.45,
+    alignItems: "center",
+  },
+  deleteButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
   },
 });

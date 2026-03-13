@@ -91,7 +91,7 @@ const OptionItem = memo(
     prev.color === next.color &&
     prev.onPress === next.onPress &&
     prev.disabled === next.disabled &&
-    prev.containerStyle === next.containerStyle
+    prev.containerStyle === next.containerStyle,
 );
 
 const styles = StyleSheet.create({

@@ -29,6 +29,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MediaPreviewModals from "../components/MediaPreviewModals";
 import OptionItem from "../components/OptionItem";
 import { myConsole } from "../utils/myConsole";
+import { themeColors } from "../const/color";
 
 const { width } = Dimensions.get("window");
 const PAGE_LIMIT = 10;
@@ -161,7 +162,7 @@ export default function ChatsScreen() {
 
         const { uri } = await VideoThumbnails.getThumbnailAsync(
           message.message,
-          { time: 1000 }
+          { time: 1000 },
         );
         await DatabaseService.updateMessageThumbnail(message.messageID, uri);
         return uri;
@@ -170,7 +171,7 @@ export default function ChatsScreen() {
         return null;
       }
     },
-    [videoThumbnails]
+    [videoThumbnails],
   );
 
   useEffect(() => {
@@ -202,7 +203,7 @@ export default function ChatsScreen() {
           pageNum,
           PAGE_LIMIT,
           initial,
-          initial /* initialLoadComplete not needed now; handled by pageNum */
+          initial /* initialLoadComplete not needed now; handled by pageNum */,
         );
 
         if (result.error) {
@@ -221,7 +222,7 @@ export default function ChatsScreen() {
             for (const m of result.messages) existing.set(m.messageID, m);
             // resort DESC to be safe
             return [...existing.values()].sort(
-              (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+              (a, b) => new Date(b.timestamp) - new Date(a.timestamp),
             );
           });
         }
@@ -235,7 +236,7 @@ export default function ChatsScreen() {
         fetchingRef.current = false;
       }
     },
-    [isDbReady, params.chatID]
+    [isDbReady, params.chatID],
   );
 
   // Join room + initial fetch when ready
@@ -282,7 +283,7 @@ export default function ChatsScreen() {
         if (prev.some((m) => m.messageID === message.messageID)) return prev;
         const next = [message, ...prev];
         return next.sort(
-          (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+          (a, b) => new Date(b.timestamp) - new Date(a.timestamp),
         );
       });
 
@@ -311,7 +312,7 @@ export default function ChatsScreen() {
       await DatabaseService.updateMessageReadStatus(messageID, 1);
 
       setMessages((prev) =>
-        prev.map((m) => (m.messageID === messageID ? { ...m, isRead: 1 } : m))
+        prev.map((m) => (m.messageID === messageID ? { ...m, isRead: 1 } : m)),
       );
     };
 
@@ -324,7 +325,7 @@ export default function ChatsScreen() {
           .map((m) => m.messageID);
         DatabaseService.markMessagesAsSeen(ids);
         return prev.map((m) =>
-          m.senderID === me?.userID ? { ...m, isRead: 1 } : m
+          m.senderID === me?.userID ? { ...m, isRead: 1 } : m,
         );
       });
     };
@@ -351,7 +352,7 @@ export default function ChatsScreen() {
     if (!currentUser || !params.chatID || messages.length === 0) return;
 
     const unreadFromOther = messages.some(
-      (m) => m.senderID !== currentUser.userID && m.isRead === 0
+      (m) => m.senderID !== currentUser.userID && m.isRead === 0,
     );
     if (unreadFromOther) {
       markMessagesAsRead();
@@ -372,7 +373,7 @@ export default function ChatsScreen() {
     try {
       const result = await MessageService.markMessagesAsRead(
         params.chatID,
-        currentUser.userID
+        currentUser.userID,
       );
       if (result.success) {
         socket.emit("readMessage", {
@@ -382,8 +383,8 @@ export default function ChatsScreen() {
 
         setMessages((prev) =>
           prev.map((m) =>
-            m.senderID !== currentUser.userID ? { ...m, isRead: 1 } : m
-          )
+            m.senderID !== currentUser.userID ? { ...m, isRead: 1 } : m,
+          ),
         );
       }
     } catch (err) {
@@ -405,15 +406,15 @@ export default function ChatsScreen() {
           });
           setMessages((prev) =>
             prev.map((m) =>
-              m.messageID === messageID ? { ...m, isRead: 1 } : m
-            )
+              m.messageID === messageID ? { ...m, isRead: 1 } : m,
+            ),
           );
         }
       } catch (err) {
         console.error("Error in markMessageAsRead", err);
       }
     },
-    [socket, params.chatID, currentUser]
+    [socket, params.chatID, currentUser],
   );
 
   // Send message handler
@@ -478,8 +479,8 @@ export default function ChatsScreen() {
         };
         setMessages((prev) =>
           [tempMessage, ...prev].sort(
-            (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
-          )
+            (a, b) => new Date(b.timestamp) - new Date(a.timestamp),
+          ),
         );
 
         // Emit via socket
@@ -495,14 +496,14 @@ export default function ChatsScreen() {
           setMessages((prev) =>
             prev
               .map((m) => (m.messageID === tempID ? { ...realMessage } : m))
-              .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+              .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)),
           );
         });
 
         socket.once(`messageFailed_${tempID}`, async () => {
           await DatabaseService.markMessageAsFailed(tempID);
           setMessages((prev) =>
-            prev.map((m) => (m.messageID === tempID ? { ...m, failed: 1 } : m))
+            prev.map((m) => (m.messageID === tempID ? { ...m, failed: 1 } : m)),
           );
         });
       } catch (err) {
@@ -510,7 +511,7 @@ export default function ChatsScreen() {
         Alert.alert("Error", "Failed to send message");
       }
     },
-    [socket, currentUser, params.chatID, params.receiverID]
+    [socket, currentUser, params.chatID, params.receiverID],
   );
 
   // Typing indicators
@@ -522,7 +523,7 @@ export default function ChatsScreen() {
         userID: currentUser.userID,
       });
     },
-    [socket, currentUser, params.chatID]
+    [socket, currentUser, params.chatID],
   );
 
   // Simple helpers to avoid undefined functions
@@ -546,7 +547,7 @@ export default function ChatsScreen() {
         />
       );
     },
-    [currentUser, profileData, videoThumbnails, videoDurations, formatDuration]
+    [currentUser, profileData, videoThumbnails, videoDurations, formatDuration],
   );
 
   const handleBackPress = () => router.back();
@@ -587,7 +588,11 @@ export default function ChatsScreen() {
                 onPress={handleBackPress}
                 style={styles.backButton}
               >
-                <Ionicons name="arrow-back" size={24} color="#333" />
+                <Ionicons
+                  name="arrow-back"
+                  size={24}
+                  color={themeColors.color4}
+                />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -599,14 +604,14 @@ export default function ChatsScreen() {
                     profileData?.profileImage
                       ? { uri: profileData.profileImage }
                       : profileData?.userGender === 2
-                      ? require("../../assets/images/profile-female.jpg")
-                      : require("../../assets/images/profile.jpg")
+                        ? require("../../assets/images/profile-female.jpg")
+                        : require("../../assets/images/profile.jpg")
                   }
                   style={styles.profileImage}
                 />
                 <View>
                   <CustomText
-                    style={[styles.profileName, { color: "#333" }]}
+                    style={[styles.profileName, { color: themeColors.color4 }]}
                     numberOfLines={1}
                   >
                     {profileData.username || "User"}
@@ -622,7 +627,11 @@ export default function ChatsScreen() {
                   style={{ marginLeft: 16 }}
                   onPress={() => setShowCallOptions((s) => !s)}
                 >
-                  <Ionicons name="videocam-outline" size={22} color="#333" />
+                  <Ionicons
+                    name="videocam-outline"
+                    size={24}
+                    color={themeColors.color4}
+                  />
                 </TouchableOpacity>
               </View>
             </View>
@@ -717,6 +726,7 @@ export default function ChatsScreen() {
                   text="Premium video Call"
                   subtext={isConnected ? "" : "You are currently not connected"}
                   coinIcon
+                  color={themeColors.color4}
                 />
               </View>
             </>
@@ -767,13 +777,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 15,
     borderBottomWidth: 1,
-    borderBottomColor: "#f0f0f0",
+    borderBottomColor: themeColors.color1,
   },
   backButton: { marginRight: 15 },
   profileInfo: { flex: 1, flexDirection: "row", alignItems: "center" },
   profileImage: { width: 40, height: 40, borderRadius: 20, marginRight: 10 },
   profileName: { fontSize: 16, fontWeight: "bold" },
-  profileStatus: { fontSize: 12, color: "#666" },
+  profileStatus: { fontSize: 12, color: themeColors.color1 },
   callIcons: { flexDirection: "row" },
 
   chatArea: {
@@ -813,26 +823,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
 
-  imageMessageFooter: {
-    position: "absolute",
-    bottom: 8,
-    right: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.6)",
-    borderRadius: 30,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-
-  messageFooter: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    marginTop: 4,
-    marginRight: 10,
-  },
-
   messageTime: {
     fontSize: 11,
     includeFontPadding: false,
@@ -847,16 +837,19 @@ const styles = StyleSheet.create({
   optionsContainer: {
     position: "absolute",
     right: 15,
-    top: 70,
+    top: 60,
     backgroundColor: "#FFFFFF",
-    borderRadius: 10,
-    padding: 10,
-    shadowColor: "#000",
+    borderRadius: 12,
+    // paddingVertical: 6,
+    paddingHorizontal: 8,
+    shadowColor: themeColors.color2,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
     zIndex: 100,
+    borderColor: themeColors.color2,
+    borderWidth: 1,
   },
   optionItem: {
     flexDirection: "row",

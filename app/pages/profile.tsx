@@ -30,6 +30,14 @@ import Footer from "../components/footer";
 import { useToast } from "react-native-toast-notifications";
 import ProfileImagePreview from "../components/ProfileImagePreview";
 
+// Theme colors
+const themeColors = {
+  color1: "#f38ea8",
+  color2: "#ef7cca",
+  color3: "#f4b595",
+  color4: "#8f6adf",
+};
+
 export default function ProfileScreen() {
   const [selectedImage, setSelectedImage] = useState([""]);
   const [user, setUser] = useState({});
@@ -68,7 +76,7 @@ export default function ProfileScreen() {
       });
       try {
         const response = await fetch(
-          `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/users/by-userID/${CACHE_USER.userID}`
+          `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/users/by-userID/${CACHE_USER.userID}`,
         );
         const data = await response.json();
         const userData_ = data.data.length ? data.data[0] : {};
@@ -92,7 +100,7 @@ export default function ProfileScreen() {
       }
     };
     fetchUserData();
-    console.log("Total posts = ", profileData.posts);
+    // console.log("Total posts = ", profileData.posts);
   }, []);
 
   const openImagePicker = () => {
@@ -117,7 +125,7 @@ export default function ProfileScreen() {
           buttonNeutral: "Ask Me Later",
           buttonNegative: "Cancel",
           buttonPositive: "OK",
-        }
+        },
       );
       console.log("Camera permission granted:", granted);
 
@@ -149,7 +157,7 @@ export default function ProfileScreen() {
 
         Alert.alert(
           "Camera permission denied",
-          "You need to allow camera access to use this feature."
+          "You need to allow camera access to use this feature.",
         );
         console.log("Camera permission denied");
       }
@@ -165,13 +173,13 @@ export default function ProfileScreen() {
   const requestLocationPermission = async () => {
     if (Platform.OS === "android") {
       const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
       );
     }
     Geolocation.getCurrentPosition(
       (pos) => setLocation(pos.coords),
       (error) => console.warn(error),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
     );
   };
 
@@ -221,7 +229,7 @@ export default function ProfileScreen() {
         user.userID,
         { uri: selectedImage, name: "upload.mp4", type: "video/mp4" },
         title,
-        description
+        description,
       );
       setLoading(false);
       router.replace("../pages/profile");
@@ -297,15 +305,26 @@ export default function ProfileScreen() {
             marginTop: 10,
           }}
         >
-          <View style={{ flex: 1, height: 1, backgroundColor: "black" }} />
+          <View
+            style={{ flex: 1, height: 1, backgroundColor: themeColors.color3 }}
+          />
           <View>
             <Text
-              style={{ ...styles.text, ...{ width: 70, textAlign: "center" } }}
+              style={{
+                ...styles.text,
+                ...{
+                  width: 70,
+                  textAlign: "center",
+                  color: themeColors.color4,
+                },
+              }}
             >
               Posts
             </Text>
           </View>
-          <View style={{ flex: 1, height: 1, backgroundColor: "black" }} />
+          <View
+            style={{ flex: 1, height: 1, backgroundColor: themeColors.color3 }}
+          />
         </View>
         <View style={styles.containerVideo}>
           <VideoCards userID={user.userID} />
@@ -341,7 +360,7 @@ export default function ProfileScreen() {
 
         {loading ? (
           <View style={styles.loadingPanel}>
-            <ActivityIndicator size={60} color={"#000"} />
+            <ActivityIndicator size={60} color={themeColors.color4} />
           </View>
         ) : (
           <></>
@@ -358,7 +377,7 @@ export default function ProfileScreen() {
               {/* Header */}
               <View style={styles.modalHeader}>
                 <TouchableOpacity onPress={() => setShowModal(false)}>
-                  <Ionicons name="close" size={24} color="black" />
+                  <Ionicons name="close" size={24} color={themeColors.color4} />
                 </TouchableOpacity>
                 <Text style={styles.modalTitle}>Add Post</Text>
 
@@ -452,7 +471,7 @@ const styles = StyleSheet.create({
     marginRight: 20,
     borderRadius: 50,
     borderWidth: 3,
-    borderColor: "#e91e63",
+    borderColor: themeColors.color2,
   },
   statsContainer: {
     flexDirection: "row",
@@ -463,11 +482,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 16,
     fontWeight: "bold",
+    color: themeColors.color4,
   },
   username: {
     fontSize: 20,
     fontWeight: "bold",
     textAlign: "left",
+    color: themeColors.color4,
   },
   bioContainer: {
     paddingHorizontal: 15,
@@ -482,6 +503,7 @@ const styles = StyleSheet.create({
     lineHeight: 20, // improves readability and avoids clipping
     flexWrap: "wrap",
     marginTop: 4,
+    color: "#333",
   },
 
   website: {
@@ -517,6 +539,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     marginBottom: 10,
     fontWeight: "bold",
+    color: themeColors.color4,
   },
   input: {
     width: "100%",
@@ -541,21 +564,21 @@ const styles = StyleSheet.create({
     padding: 10,
     width: 150,
     borderWidth: 2,
-    borderColor: "#e91e63",
+    borderColor: themeColors.color2,
     borderRadius: 25,
     textAlign: "center",
-    backgroundColor: "#e91e63",
+    backgroundColor: themeColors.color2,
     color: "#fff",
   },
   addBtn: {
     backgroundColor: "transparent",
     padding: 10,
-    borderColor: "#e91e63",
+    borderColor: themeColors.color2,
     borderWidth: 2,
     fontSize: 16,
     borderRadius: 25,
     textAlign: "center",
-    color: "#e91e63",
+    color: themeColors.color2,
     width: 150,
   },
   overlay: {
@@ -578,6 +601,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     textAlign: "center",
+    color: themeColors.color4,
   },
   postCancelButton: {
     fontSize: 20,
@@ -585,7 +609,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 15,
     textAlign: "center",
-    backgroundColor: "#d91859",
+    backgroundColor: themeColors.color2,
     color: "#000",
   },
   cancelText: {
@@ -613,9 +637,10 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: "bold",
+    color: themeColors.color4,
   },
   shareText: {
-    color: "#0095f6",
+    color: themeColors.color4,
     fontWeight: "600",
     fontSize: 20,
   },
@@ -663,6 +688,7 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 16,
     marginLeft: 10,
+    color: themeColors.color4,
   },
   loadingPanel: {
     position: "absolute",

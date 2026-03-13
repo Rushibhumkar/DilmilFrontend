@@ -18,7 +18,7 @@ import {
   Platform,
   TouchableWithoutFeedback,
 } from "react-native";
-
+import { LinearGradient } from "expo-linear-gradient";
 import IoniconsIcons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { launchImageLibrary } from "react-native-image-picker";
@@ -28,6 +28,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch } from "react-redux";
 import { updateUserProfile } from "../Redux/authSlice";
+import { themeColors } from "../../app/const/color";
+
+const { height } = Dimensions.get("window");
 
 export default function EditProfileScreen() {
   const [name, setName] = useState("Debangshu Das");
@@ -43,9 +46,9 @@ export default function EditProfileScreen() {
   const toast = useToast();
 
   const router = useRouter();
-  const { height } = Dimensions.get("window");
   const slideAnim = useRef(new Animated.Value(height)).current;
   const dispatch = useDispatch();
+
   useEffect(() => {
     const getUser = async () => {
       const User = await AsyncStorage.getItem("User");
@@ -139,7 +142,7 @@ export default function EditProfileScreen() {
                 "Content-Type": "multipart/form-data",
               },
               timeout: 10000,
-            }
+            },
           );
 
           if (response.status === 200) {
@@ -157,7 +160,7 @@ export default function EditProfileScreen() {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${user.accessToken}`,
                   },
-                }
+                },
               );
               var ASYNC_USER = JSON.parse(await AsyncStorage.getItem("User"));
               ASYNC_USER.profilePic = response.data.filePath;
@@ -176,12 +179,12 @@ export default function EditProfileScreen() {
           } else if (error.request) {
             console.log(
               "Request was made but no response received:",
-              error.request
+              error.request,
             );
           } else {
             console.log(
               "Something happened in setting up the request:",
-              error.message
+              error.message,
             );
           }
           alert("An error occurred while uploading the image.", error.message);
@@ -213,7 +216,7 @@ export default function EditProfileScreen() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${user.accessToken}`,
           },
-        }
+        },
       );
 
       if (response.status === 200) {
@@ -257,7 +260,6 @@ export default function EditProfileScreen() {
         type: "danger",
         placement: "bottom",
       });
-      // trim to 49 characters
       text = text.substring(0, 59);
     }
     setUserBio(text);
@@ -269,20 +271,27 @@ export default function EditProfileScreen() {
       style={{ flex: 1 }}
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={{ flex: 1 }}>
-          <ScrollView style={styles.container}>
+        <LinearGradient colors={["#ffffff", "#fff5f7"]} style={{ flex: 1 }}>
+          <ScrollView
+            style={styles.container}
+            showsVerticalScrollIndicator={false}
+          >
             <View style={styles.header}>
               <TouchableOpacity
                 onPress={() => router.back()}
                 style={styles.backButton}
               >
-                <IoniconsIcons name="arrow-back" size={24} color="#e91e63" />
+                <IoniconsIcons
+                  name="arrow-back"
+                  size={24}
+                  color={themeColors.color2}
+                />
               </TouchableOpacity>
               <Text style={styles.title}>Edit Profile</Text>
               {isLoading && (
                 <ActivityIndicator
                   size="small"
-                  color="#e91e63"
+                  color={themeColors.color2}
                   style={styles.loadingIndicator}
                 />
               )}
@@ -300,7 +309,12 @@ export default function EditProfileScreen() {
                   style={styles.cameraIcon}
                   onPress={showOptions}
                 >
-                  <IoniconsIcons name="camera" size={20} color="white" />
+                  <LinearGradient
+                    colors={[themeColors.color2, themeColors.color4]}
+                    style={styles.cameraGradient}
+                  >
+                    <IoniconsIcons name="camera" size={20} color="white" />
+                  </LinearGradient>
                 </TouchableOpacity>
               </View>
               <TouchableOpacity onPress={showOptions}>
@@ -346,7 +360,7 @@ export default function EditProfileScreen() {
                     <IoniconsIcons
                       name="male"
                       size={24}
-                      color={gender === "Male" ? "#fff" : "#e91e63"}
+                      color={gender === "Male" ? "#fff" : themeColors.color2}
                     />
                     <Text
                       style={[
@@ -368,7 +382,7 @@ export default function EditProfileScreen() {
                     <IoniconsIcons
                       name="female"
                       size={24}
-                      color={gender === "Female" ? "#fff" : "#e91e63"}
+                      color={gender === "Female" ? "#fff" : themeColors.color2}
                     />
                     <Text
                       style={[
@@ -387,12 +401,20 @@ export default function EditProfileScreen() {
               style={styles.saveButton}
               onPress={savingData}
               disabled={isLoading}
+              activeOpacity={0.8}
             >
-              {isLoading ? (
-                <ActivityIndicator color="white" />
-              ) : (
-                <Text style={styles.saveButtonText}>Save Changes</Text>
-              )}
+              <LinearGradient
+                colors={[themeColors.color2, themeColors.color4]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.saveGradient}
+              >
+                {isLoading ? (
+                  <ActivityIndicator color="white" />
+                ) : (
+                  <Text style={styles.saveButtonText}>Save Changes</Text>
+                )}
+              </LinearGradient>
             </TouchableOpacity>
           </ScrollView>
 
@@ -415,14 +437,22 @@ export default function EditProfileScreen() {
                   style={styles.option}
                   onPress={() => handleCameraLaunch()}
                 >
-                  <IoniconsIcons name="camera" size={20} color="#e91e63" />
+                  <IoniconsIcons
+                    name="camera"
+                    size={20}
+                    color={themeColors.color2}
+                  />
                   <Text style={styles.optionText}>Take Photo</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.option}
                   onPress={() => openImagePicker()}
                 >
-                  <IoniconsIcons name="image" size={20} color="#e91e63" />
+                  <IoniconsIcons
+                    name="image"
+                    size={20}
+                    color={themeColors.color2}
+                  />
                   <Text style={styles.optionText}>Choose from Gallery</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -434,7 +464,7 @@ export default function EditProfileScreen() {
               </Animated.View>
             </TouchableOpacity>
           </Modal>
-        </View>
+        </LinearGradient>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
   );
@@ -442,10 +472,9 @@ export default function EditProfileScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#f8f9fa",
+    flex: 1,
     paddingHorizontal: 20,
     paddingTop: 20,
-    flex: 1,
   },
   header: {
     flexDirection: "row",
@@ -482,38 +511,39 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     borderWidth: 3,
-    borderColor: "#e91e63",
+    borderColor: themeColors.color2,
   },
   cameraIcon: {
     position: "absolute",
     bottom: 5,
     right: 5,
-    backgroundColor: "#e91e63",
-    borderRadius: 15,
-    width: 30,
-    height: 30,
+    borderRadius: 18,
+    overflow: "hidden",
+    width: 36,
+    height: 36,
+  },
+  cameraGradient: {
+    width: "100%",
+    height: "100%",
     justifyContent: "center",
     alignItems: "center",
   },
   changePic: {
     marginTop: 10,
-    color: "#e91e63",
+    color: themeColors.color2,
     fontWeight: "600",
     fontSize: 16,
   },
   formContainer: {
     backgroundColor: "white",
-    borderRadius: 15,
+    borderRadius: 16,
     padding: 20,
     marginBottom: 20,
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   inputGroup: {
     marginBottom: 20,
@@ -527,7 +557,7 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: "#f5f5f5",
     color: "#333",
-    borderRadius: 10,
+    borderRadius: 12,
     paddingHorizontal: 15,
     paddingVertical: 12,
     fontSize: 16,
@@ -538,22 +568,53 @@ const styles = StyleSheet.create({
     height: 70,
     textAlignVertical: "top",
   },
-  saveButton: {
-    backgroundColor: "#e91e63",
-    paddingVertical: 15,
-    borderRadius: 10,
-    marginTop: 10,
-    marginBottom: 30,
+  genderContainer: {
+    marginBottom: 20,
+  },
+  genderButtons: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 8,
+  },
+  genderButton: {
+    flex: 1,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#e91e63",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    paddingVertical: 12,
+    borderRadius: 30,
+    borderWidth: 1,
+    borderColor: themeColors.color2,
+    marginHorizontal: 5,
+    backgroundColor: "#fff",
+  },
+  genderButtonSelected: {
+    backgroundColor: themeColors.color2,
+    borderColor: themeColors.color2,
+  },
+  genderButtonText: {
+    marginLeft: 8,
+    color: themeColors.color2,
+    fontWeight: "500",
+  },
+  genderButtonTextSelected: {
+    color: "#fff",
+  },
+  saveButton: {
+    marginTop: 10,
+    marginBottom: 30,
+    borderRadius: 30,
+    overflow: "hidden",
+    shadowColor: themeColors.color4,
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
-    shadowRadius: 4,
+    shadowRadius: 6,
     elevation: 5,
+  },
+  saveGradient: {
+    paddingVertical: 15,
+    alignItems: "center",
+    justifyContent: "center",
   },
   saveButtonText: {
     color: "#fff",
@@ -562,14 +623,14 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: "#00000077",
+    backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "flex-end",
   },
   bottomSheet: {
     backgroundColor: "#fff",
     padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
   },
   bottomSheetTitle: {
     fontSize: 18,
@@ -595,43 +656,12 @@ const styles = StyleSheet.create({
     padding: 15,
     marginTop: 10,
     backgroundColor: "#f5f5f5",
-    borderRadius: 10,
+    borderRadius: 30,
     alignItems: "center",
   },
   cancelOptionText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#e91e63",
-  },
-  genderContainer: {
-    marginBottom: 20,
-  },
-  genderButtons: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 8,
-  },
-  genderButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#e91e63",
-    marginHorizontal: 5,
-    backgroundColor: "#fff",
-  },
-  genderButtonSelected: {
-    backgroundColor: "#e91e63",
-  },
-  genderButtonText: {
-    marginLeft: 8,
-    color: "#e91e63",
-    fontWeight: "500",
-  },
-  genderButtonTextSelected: {
-    color: "#fff",
+    color: themeColors.color2,
   },
 });

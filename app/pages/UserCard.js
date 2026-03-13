@@ -25,7 +25,7 @@ import FastImage from 'react-native-fast-image';
 import { useSocket } from '../services/SocketContext';
 
 const { width, height } = Dimensions.get("window");
-const PRIMARY_COLOR = "#e91e63";
+const PRIMARY_COLOR = "#FF4D6D";
 
 const UserCard = () => {
   const [users, setUsers] = useState([]);
@@ -748,13 +748,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "#F8F9FD",
   },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#f5f5f5",
+   backgroundColor: "#F8F9FD",
   },
   emptyContainer: {
     flex: 1,
@@ -776,32 +776,34 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "bold",
   },
-  card: {
-    width: width * 0.9,
-    height: '85%',
-    backgroundColor: "#fff",
-    borderRadius: 15,
-    shadowColor: "#00000081",
-    shadowOffset: { width: 0, height: 5 },
-    shadowRadius: 2,
-    elevation: 10,
-    position: "absolute",
-    top: '3%',
-    overflow: "hidden",
-  },
-  nextCard: {
-    width: width * 0.9,
-    height: '85%',
-    backgroundColor: "#fff",
-    borderRadius: 15,
-    shadowColor: "#00000081",
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 2,
-    elevation: 5,
-    position: "absolute",
-    top: '3%',
-    overflow: "hidden",
-  },
+ card: {
+  width: width * 0.9,
+  height: "85%",
+  backgroundColor: "#FFFFFF",
+  borderRadius: 24,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 10 },
+  shadowOpacity: 0.15,
+  shadowRadius: 20,
+  elevation: 10,
+  position: "absolute",
+  top: "3%",
+  overflow: "hidden",
+},
+nextCard: {
+  width: width * 0.9,
+  height: "85%",
+  backgroundColor: "#FFFFFF",
+  borderRadius: 24,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 5 },
+  shadowOpacity: 0.1,
+  shadowRadius: 10,
+  elevation: 5,
+  position: "absolute",
+  top: "3%",
+  overflow: "hidden",
+},
   parentContainer: {
     flex: 1,
   },
@@ -810,10 +812,12 @@ const styles = StyleSheet.create({
     width: '100%',
     position: 'relative',
   },
-  profileImage: {
-    width: '100%',
-    height: '100%',
-  },
+profileImage: {
+  width: "100%",
+  height: "100%",
+  borderTopLeftRadius: 24,
+  borderTopRightRadius: 24,
+},
   FloatingLoader: {
     position: "absolute",
     top: "50%",
@@ -839,9 +843,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   name: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#333",
+fontSize: 26,
+fontWeight: "700",
+color: "#1E1E1E",
+letterSpacing: 0.5,
     maxWidth: '80%',
   },
   genderBadge: {
@@ -856,8 +861,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   bio: {
-    fontSize: 15,
-    color: "#666",
+    color: "#7A7A7A",
+fontSize: 14,
     textAlign: "center",
     lineHeight: 18,
   },
@@ -875,12 +880,12 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 18,
     fontWeight: "bold",
-    color: PRIMARY_COLOR,
+   color: "#FF4D6D",
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 14,
-    color: "#888",
+    color: "#A0A0A0"
   },
   buttonsContainer: {
     flexDirection: "row",
@@ -896,14 +901,14 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
+   shadowColor: "#000",
+shadowOffset: { width: 0, height: 4 },
+shadowOpacity: 0.2,
+shadowRadius: 6,
     elevation: 3,
   },
   videoButton: {
-    backgroundColor: "#3F51B5",
+     backgroundColor: "#6C63FF",
     position: "relative",
   },
   chatBadge: {
@@ -915,10 +920,10 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   chatButton: {
-    backgroundColor: "#4CAF50",
+   backgroundColor: "#00C896",
   },
   profileButton: {
-    backgroundColor: PRIMARY_COLOR,
+   backgroundColor: "#FF4D6D",
   },
   likeText: {
     color: "#fff",
@@ -930,7 +935,7 @@ const styles = StyleSheet.create({
   likeLabel: {
     borderStyle: "solid",
     borderWidth: 4,
-    borderColor: "#4CAF50",
+   borderColor: "#00C896",
     position: "absolute",
     display: "flex",
     justifyContent: "center",
@@ -951,7 +956,7 @@ const styles = StyleSheet.create({
   nopeLabel: {
     borderStyle: "solid",
     borderWidth: 4,
-    borderColor: "red",
+   borderColor: "#FF4D6D",
     position: "absolute",
     display: "flex",
     justifyContent: "center",

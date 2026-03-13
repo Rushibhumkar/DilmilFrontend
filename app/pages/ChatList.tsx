@@ -23,6 +23,15 @@ import { useSelector } from "react-redux";
 import CustomText from "../components/CustomText";
 import { myConsole } from "../utils/myConsole";
 import { color } from "../const/color";
+import { LinearGradient } from "expo-linear-gradient";
+
+// Theme colors
+const themeColors = {
+  color1: "#f38ea8",
+  color2: "#ef7cca",
+  color3: "#f4b595",
+  color4: "#8f6adf",
+};
 
 const ChatList = () => {
   const [chatList, setChatList] = useState([]);
@@ -235,21 +244,27 @@ const ChatList = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
+      {/* <View style={styles.header}> */}
+      <LinearGradient
+        colors={[themeColors.color4, themeColors.color2, themeColors.color1]}
+        style={[styles.header]}
+      >
         <TouchableOpacity onPress={() => router.back()}>
-          <Icon name="arrow-back" size={24} color="#333" />
+          <Icon name="arrow-back" size={24} color={"#fff"} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <CustomText style={styles.title}>Chat List</CustomText>
         </View>
-        <View style={{ width: 24 }} />
-      </View>
+      </LinearGradient>
+      <View style={{ width: 24 }} />
+
+      {/* </View> */}
 
       <View style={styles.container}>
         {loading && chatList.length === 0 ? (
           <ActivityIndicator
             size="large"
-            color={color.PRIMARY_COLOR}
+            color={themeColors.color2}
             style={styles.loader}
           />
         ) : chatList.length > 0 ? (
@@ -269,8 +284,8 @@ const ChatList = () => {
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                colors={["#FF7F50"]}
-                tintColor="#FF7F50"
+                colors={[themeColors.color2]}
+                tintColor={themeColors.color2}
               />
             }
             ListFooterComponent={<View style={styles.footerSpacer} />}
@@ -280,7 +295,7 @@ const ChatList = () => {
             <Ionicons
               name="chatbubbles-outline"
               size={80}
-              color="#D3D3D3"
+              color={themeColors.color1}
               style={styles.emptyIcon}
             />
             <Text style={styles.emptyTitle}>
@@ -308,7 +323,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 15,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
+    borderBottomColor: themeColors.color3,
   },
   headerCenter: {
     flex: 1,
@@ -317,6 +332,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: "bold",
+    color: "#fff",
   },
   container: {
     flex: 1,
@@ -346,7 +362,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -5,
     right: -5,
-    backgroundColor: "red",
+    backgroundColor: themeColors.color2,
     borderRadius: 10,
     width: 20,
     height: 20,
@@ -384,7 +400,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#FF7F50",
+    backgroundColor: themeColors.color2,
     marginLeft: 5,
   },
   lastMessage: {
@@ -404,10 +420,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 10,
+    color: themeColors.color4,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: "#888",
+    color: themeColors.color1,
     textAlign: "center",
   },
   footerSpacer: {

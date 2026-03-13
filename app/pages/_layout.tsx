@@ -4,13 +4,14 @@ import * as FileSystem from "expo-file-system";
 import { usePathname } from "expo-router";
 import { Stack } from "expo-router/stack";
 import React, { useEffect } from "react";
-import { Alert, BackHandler } from "react-native";
+import { Alert, BackHandler, StatusBar } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ToastProvider } from "react-native-toast-notifications";
 import { Provider } from "react-redux";
 import CallManager from "../components/CallManager";
 import store from "../Redux/store";
 import { useSocket } from "../services/SocketContext";
+import { color, themeColors } from "../const/color";
 
 export default function Layout() {
   const pathName = usePathname();
@@ -33,10 +34,10 @@ export default function Layout() {
 
       const subscription = BackHandler.addEventListener(
         "hardwareBackPress",
-        onBackPress
+        onBackPress,
       );
       return () => subscription.remove();
-    }, [pathName])
+    }, [pathName]),
   );
 
   useEffect(() => {
@@ -102,6 +103,11 @@ export default function Layout() {
 
   return (
     <SafeAreaProvider>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={themeColors?.color4}
+        translucent={false}
+      />
       <CallManager currentUser={user} />
       <ToastProvider
         placement="top"

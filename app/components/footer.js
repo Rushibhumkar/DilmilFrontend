@@ -1,78 +1,51 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Platform, Image } from "react-native";
 import { useRouter, usePathname } from "expo-router";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import MaterialIcon from "react-native-vector-icons/MaterialIcons";
 import IoniconsIcons from "react-native-vector-icons/Ionicons";
 import OcticonsIcons from "react-native-vector-icons/Octicons";
 import EntypoIcons from "react-native-vector-icons/Entypo";
+import { LinearGradient } from "expo-linear-gradient";
+
+// Theme colors
+const themeColors = {
+  color1: "#f38ea8",
+  color2: "#ef7cca",
+  color3: "#f4b595",
+  color4: "#8f6adf",
+};
 
 export default function Footer() {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Helper to determine if a route is active
   const isActive = (route) => pathname === route;
 
+  // const getIconColor = (route) => (isActive(route) ? "#FFF" : "#FFF");
+  const getIconColor = (route) => 
+  isActive(route) ? "#FFFFFF" : "rgba(255,255,255,0.6)";
+
   return (
-    <View style={styles.container}>
-      {/* Home */}
+    <LinearGradient
+      colors={[themeColors.color4, themeColors.color2]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={styles.container}
+    >
+      {/* Swipes */}
       <TouchableOpacity
         style={styles.item}
-        onPress={() => router.replace("../pages/home")}
-      >
-        <MaterialCommunityIcons
-          style={styles.icon}
-          name={isActive("/pages/home") ? "thumb-up" : "thumb-up-outline"}
-          size={28}
-          color={isActive("/pages/home") ? "#e91e63" : "#fff"}
-        />
-        <Text
-          style={[
-            styles.footerText,
-            isActive("/pages/home") && styles.activeText,
-          ]}
-        >
-          Home
-        </Text>
-      </TouchableOpacity>
-
-      {/* Following */}
-      {/* <TouchableOpacity
-        style={styles.item}
-        onPress={() => router.push("../pages/Following")}
-      >
-        <MaterialIcon
-          style={styles.icon}
-          name={isActive("/pages/Following") ? "person" : "person-outline"}
-          size={28}
-          color={isActive("/pages/Following") ? "#e91e63" : "#fff"}
-        />
-        <Text
-          style={[
-            styles.footerText,
-            isActive("/pages/Following") && styles.activeText,
-          ]}
-        >
-          Following
-        </Text>
-      </TouchableOpacity> */}
-        <TouchableOpacity
-        style={styles.item}
         onPress={() => router.push("../pages/UserCard")}
+        activeOpacity={0.7}
       >
         <MaterialIcon
           style={styles.icon}
           name={isActive("/pages/UserCard") ? "person" : "person-outline"}
-          size={28}
-          color={isActive("/pages/UserCard") ? "#e91e63" : "#fff"}
+          size={24}
+          color={getIconColor("/pages/UserCard")}
         />
-        <Text
-          style={[
-            styles.footerText,
-            isActive("/pages/UserCard") && styles.activeText,
-          ]}
-        >
-          Swipes
+        <Text style={[styles.footerText, isActive("/pages/UserCard") && styles.activeText]}>
+          Find
         </Text>
       </TouchableOpacity>
 
@@ -80,60 +53,64 @@ export default function Footer() {
       <TouchableOpacity
         style={styles.item}
         onPress={() => router.push("../pages/explore")}
+        activeOpacity={0.7}
       >
         <IoniconsIcons
           style={styles.icon}
           name={isActive("/pages/explore") ? "search" : "search-outline"}
-          size={28}
-          color={isActive("/pages/explore") ? "#e91e63" : "#fff"}
+          size={24}
+          color={getIconColor("/pages/explore")}
         />
-        <Text
-          style={[
-            styles.footerText,
-            isActive("/pages/explore") && styles.activeText,
-          ]}
-        >
-          Explore
+        <Text style={[styles.footerText, isActive("/pages/explore") && styles.activeText]}>
+          Discover
         </Text>
       </TouchableOpacity>
 
-      {/* Reels / Moments */}
+      {/* Home - with custom image */}
+      <TouchableOpacity
+        style={[styles.item]}
+        onPress={() => router.replace("../pages/home")}
+        activeOpacity={0.7}
+      >
+        {/* Using custom image instead of icon */}
+      <Image
+  source={isActive("/pages/home") ? require('../../assets/images/dilmilLogoActive.png') : require('../../assets/images/dilmilLogoInactive.png')}
+  style={{
+    height: isActive("/pages/home") ? 48 : 44,
+    width: isActive("/pages/home") ? 48 : 44,
+    borderRadius: 50,
+  }}
+  tintColor={!isActive("/pages/home") ? "rgba(255,255,255)" : undefined}
+/>
+        {/* <Text style={[styles.footerText, isActive("/pages/home") && styles.activeText]}>
+          Home
+        </Text> */}
+      </TouchableOpacity>
+
+      {/* Moments */}
       {pathname === "/pages/reels" ? (
         <View style={styles.item}>
-          <EntypoIcons
-            style={styles.icon}
-            name="folder-video"
-            size={28}
-            color="#e91e63"
-          />
-          <Text
-            style={[
-              styles.footerText,
-              isActive("/pages/reels") && styles.activeText,
-            ]}
-          >
-            Moments
-          </Text>
+         <EntypoIcons
+  style={styles.icon}
+  name="folder-video"
+  size={24}
+  color={getIconColor("/pages/reels")}
+/>
+          <Text style={[styles.footerText, styles.activeText]}>Highlights</Text>
         </View>
       ) : (
         <TouchableOpacity
           style={styles.item}
           onPress={() => router.push("../pages/reels")}
+          activeOpacity={0.7}
         >
-          <OcticonsIcons
-            style={styles.icon}
-            name="video"
-            size={28}
-            color="#fff"
-          />
-          <Text
-            style={[
-              styles.footerText,
-              isActive("/pages/reels") && styles.activeText,
-            ]}
-          >
-            Moments
-          </Text>
+        <OcticonsIcons
+  style={styles.icon}
+  name="video"
+  size={24}
+  color={getIconColor("/pages/reels")}
+/>
+          <Text style={styles.footerText}>Highlights</Text>
         </TouchableOpacity>
       )}
 
@@ -141,6 +118,7 @@ export default function Footer() {
       <TouchableOpacity
         style={styles.item}
         onPress={() => router.push("../pages/profile")}
+        activeOpacity={0.7}
       >
         <IoniconsIcons
           style={styles.icon}
@@ -149,12 +127,14 @@ export default function Footer() {
               ? "person-circle-sharp"
               : "person-circle-outline"
           }
-          size={28}
-          color={isActive("/pages/profile") ? "#e91e63" : "#fff"}
+          size={24}
+          color={getIconColor("/pages/profile")}
         />
-        <Text style={[styles.footerText, isActive("/pages/profile") && styles.activeText]}>Profile</Text>
+        <Text style={[styles.footerText, isActive("/pages/profile") && styles.activeText]}>
+          Profile
+        </Text>
       </TouchableOpacity>
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -166,24 +146,47 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-around",
     paddingVertical: 10,
-    backgroundColor: "#00000030",
-    borderTopWidth: 1,
-    borderTopColor: "#444",
-    alignItems: "center",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    ...Platform.select({
+      ios: {
+        shadowColor: themeColors.color4,
+        shadowOffset: { width: 0, height: -4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 10,
+      },
+      android: {
+        elevation: 20,
+      },
+    }),
   },
   item: {
     alignItems: "center",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
   icon: {
-    marginBottom: 4,
+    marginBottom: 2,
+  },
+  homeItem: {
+    marginTop: -20,
+    zIndex: 10,
+    backgroundColor: 'transparent',
   },
   footerText: {
-    color: "#fff", // Default text color
+    // color: "#FFF",
+      color: "rgba(255,255,255,0.6)",
     fontSize: 12,
-    fontWeight: "bold",
+    fontWeight: "600",
     textAlign: "center",
+    opacity: 0.8,
   },
   activeText: {
-    color: "#e91e63",
+    fontWeight: "bold",
+      color: "#FFFFFF", 
+    opacity: 1,
+    textShadowColor: "rgba(0,0,0,0.2)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
 });

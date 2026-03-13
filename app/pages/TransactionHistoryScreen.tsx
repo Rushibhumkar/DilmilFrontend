@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   RefreshControl,
+  Image,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,7 +16,8 @@ import { useUserTransactions } from "../api/coinApi";
 import CustomText from "../components/CustomText";
 import { useSelector } from "react-redux";
 import { formatFullDate } from "../utils/commonFunctions";
-import { color } from "../const/color";
+import { color, themeColors } from "../const/color";
+import { sizes } from "../const";
 
 const STATUS_COLORS: Record<string, string> = {
   success: "#22c55e",
@@ -87,7 +89,7 @@ const TransactionHistoryScreen = () => {
     //   item.coinTransactionId,
     // );
     const s = String(item.status || "").toLowerCase();
-    const color = statusToColor(s);
+    const statusColor = statusToColor(s);
     const icon = statusToIcon(s);
 
     const isWithdrawal =
@@ -101,7 +103,7 @@ const TransactionHistoryScreen = () => {
 
     return (
       <TouchableOpacity
-        style={[styles.item, { borderLeftColor: color }]}
+        style={[styles.item, { borderLeftColor: statusColor }]}
         onPress={() =>
           router.push({
             pathname: "./TransactionDetailsScreen",
@@ -120,25 +122,32 @@ const TransactionHistoryScreen = () => {
             },
           })
         }
+        activeOpacity={0.7}
       >
         <View style={styles.row}>
-          <Ionicons
-            name={icon as any}
-            size={20}
-            color={color}
-            style={{ marginRight: 8 }}
-          />
-          <CustomText style={[styles.amount, { color }]}>
-            {sign}
-            {coins} Coin{coins > 1 ? "s" : ""}
-          </CustomText>
+          <View style={styles.leftContainer}>
+            <Ionicons
+              name={icon as any}
+              size={20}
+              color={statusColor}
+              style={styles.icon}
+            />
+            <CustomText style={[styles.amount, { color: statusColor }]}>
+              {sign}
+              {coins} Coin{coins > 1 ? "s" : ""}
+            </CustomText>
+          </View>
+          <View style={styles.rightContainer}>
+            <CustomText style={styles.date}>
+              {formatFullDate(item.transactionDate)}
+            </CustomText>
+            <Ionicons name="chevron-forward" size={20} color="#ccc" />
+          </View>
         </View>
 
-        <CustomText style={styles.date}>
-          {formatFullDate(item.transactionDate)}
+        <CustomText style={styles.message} numberOfLines={1}>
+          {item.transactionLabel}
         </CustomText>
-
-        <CustomText style={styles.message}>{item.transactionLabel}</CustomText>
       </TouchableOpacity>
     );
   };
@@ -167,9 +176,24 @@ const TransactionHistoryScreen = () => {
         }
         renderItem={renderItem}
         ListEmptyComponent={
-          <CustomText style={styles.noData}>No transactions found.</CustomText>
+          <View
+            style={{
+              flex: 1,
+              justifyContent: "center",
+              alignItems: "center",
+              height: sizes.height - 80,
+            }}
+          >
+            <Image
+              source={require("../../assets/images/noDataFound.png")}
+              style={{ height: 160, width: 200 }}
+            />
+            <CustomText style={styles.noData}>
+              No transactions found.
+            </CustomText>
+          </View>
         }
-        contentContainerStyle={{ padding: 12 }}
+        contentContainerStyle={{ padding: 16 }}
         onEndReached={() => {
           if (hasNextPage && !isFetchingNextPage) {
             fetchNextPage();
@@ -178,40 +202,76 @@ const TransactionHistoryScreen = () => {
         onEndReachedThreshold={0.5}
         ListFooterComponent={
           isFetchingNextPage ? (
-            <View style={{ padding: 10 }}>
+            <View style={{ padding: 16 }}>
               <ActivityIndicator size="small" color="#e91e63" />
             </View>
           ) : null
         }
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: {
+    flex: 1,
+    backgroundColor: "#f8f9fa",
+  },
   loaderWrap: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "#f8f9fa",
   },
   item: {
     padding: 16,
-    borderRadius: 8,
-    marginBottom: 10,
+    borderRadius: 12,
+    marginBottom: 8,
     backgroundColor: "#fff",
-    elevation: 2,
     borderLeftWidth: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
   row: {
     flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
   },
-  amount: { fontSize: 16, fontWeight: "bold" },
-  date: { fontSize: 12, color: "#555", marginTop: 4 },
-  message: { fontSize: 14, marginTop: 4, color: "#333" },
-  noData: { textAlign: "center", marginTop: 20, color: "#888" },
+  leftContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  rightContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  icon: {
+    marginRight: 8,
+  },
+  amount: {
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  date: {
+    fontSize: 12,
+    color: "#777",
+    marginRight: 4,
+  },
+  message: {
+    fontSize: 14,
+    marginTop: 6,
+    color: "#444",
+  },
+  noData: {
+    textAlign: "center",
+    marginTop: 16,
+    color: themeColors.color1,
+  },
 });
 
 export default TransactionHistoryScreen;

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   RefreshControl,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import CustomText from "../components/CustomText";
 import CustomHeader from "../components/CustomHeader";
@@ -15,7 +16,7 @@ import { useAppToast } from "../components/toast/AppToast";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import LoadingCompo from "../components/LoadingComp";
 import { getStatusIcon, getStatusTextColor } from "../const";
-import { color } from "../const/color";
+import { color, themeColors } from "../const/color";
 import CustomErrorMessage from "../components/CustomErrorMessage";
 import NoDataFound from "../components/NoDataFound";
 import { useSelector } from "react-redux";
@@ -86,7 +87,7 @@ const CoinMainScreen: React.FC = () => {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }}>
+    <LinearGradient colors={["#ffffff", "#fff5f7"]} style={{ flex: 1 }}>
       <CustomHeader title="My Coins" isBack />
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
@@ -97,19 +98,18 @@ const CoinMainScreen: React.FC = () => {
               coinsRefetch();
               tranHistRefetch();
             }}
-            colors={[color.PRIMARY_COLOR]}
-            tintColor={color.PRIMARY_COLOR}
+            colors={[themeColors.color2]}
+            tintColor={themeColors.color2}
           />
         }
       >
         <View style={styles.centerContainer}>
-          <View style={styles.circle}>
-            <MaterialCommunityIcons
-              name="star-circle"
-              size={46}
-              color="#facc15"
-            />
-          </View>
+          <LinearGradient
+            colors={[themeColors.color1, themeColors.color2]}
+            style={styles.circle}
+          >
+            <MaterialCommunityIcons name="star-circle" size={46} color="#fff" />
+          </LinearGradient>
           <CustomText fontSize={28} fontWeight="700" style={{ marginTop: 12 }}>
             {formatCoins(totalCoins)}
           </CustomText>
@@ -120,37 +120,52 @@ const CoinMainScreen: React.FC = () => {
 
         <View style={styles.buttonRow}>
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: "#22c55e" }]}
+            style={styles.buttonWrapper}
             onPress={() => router.push("./PurchaseCoin")}
+            activeOpacity={0.8}
           >
-            <Ionicons
-              name="add"
-              size={18}
-              color="#fff"
-              style={{ marginRight: 6 }}
-            />
-            <CustomText fontSize={16} fontWeight="600" color="#fff">
-              Purchase
-            </CustomText>
+            <LinearGradient
+              colors={[themeColors.color2, themeColors.color4]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.gradientButton}
+            >
+              <Ionicons
+                name="add"
+                size={18}
+                color="#fff"
+                style={{ marginRight: 6 }}
+              />
+              <CustomText fontSize={16} fontWeight="600" color="#fff">
+                Purchase
+              </CustomText>
+            </LinearGradient>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: "#ef4444" }]}
-            onPress={() => {
-              router.push("./Withdraw");
-            }}
+            style={styles.buttonWrapper}
+            onPress={() => router.push("./Withdraw")}
+            activeOpacity={0.8}
           >
-            <Ionicons
-              name="remove"
-              size={18}
-              color="#fff"
-              style={{ marginRight: 6 }}
-            />
-            <CustomText fontSize={16} fontWeight="600" color="#fff">
-              Withdraw
-            </CustomText>
+            <LinearGradient
+              colors={[themeColors.color1, themeColors.color2]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.gradientButton}
+            >
+              <Ionicons
+                name="remove"
+                size={18}
+                color="#fff"
+                style={{ marginRight: 6 }}
+              />
+              <CustomText fontSize={16} fontWeight="600" color="#fff">
+                Withdraw
+              </CustomText>
+            </LinearGradient>
           </TouchableOpacity>
         </View>
+
         <View style={{ marginTop: 24 }}>
           <View style={styles.historyViewAllView}>
             <CustomText fontSize={18} fontWeight="600">
@@ -167,7 +182,7 @@ const CoinMainScreen: React.FC = () => {
               <CustomText
                 fontSize={14}
                 fontWeight="600"
-                color={color.PRIMARY_COLOR}
+                color={themeColors.color2}
               >
                 View All
               </CustomText>
@@ -184,27 +199,22 @@ const CoinMainScreen: React.FC = () => {
             />
           ) : transactionHisData?.pages?.[0]?.data?.length > 0 ? (
             transactionHisData.pages[0].data.slice(0, 3).map((item: any) => {
-              // myConsole("item.status", item);
               const s = String(item.status || "default").toLowerCase();
-              // Outgoing if it's a withdrawal or I sent it
               const isWithdrawal =
                 String(item.paymentType || "").toLowerCase() === "debit" ||
                 String(item.senderId || "").toLowerCase() === "withdraw";
               const isSentByMe = item.senderId === user?.userID;
               const isOutgoing = isWithdrawal || isSentByMe;
 
-              // Icon & color based on STATUS (consistent with history screen)
               const icon = getStatusIcon(s) as any;
               const iconColor = getStatusTextColor(s);
               const borderColor = iconColor;
               const label = getTransactionLabel(item, user?.userID);
+
               return (
                 <TouchableOpacity
                   key={item.coinTransactionId}
-                  style={[
-                    styles.transactionCard,
-                    { borderLeftColor: borderColor },
-                  ]}
+                  style={styles.transactionCard}
                   onPress={() =>
                     router.push({
                       pathname: "./TransactionDetailsScreen",
@@ -223,36 +233,51 @@ const CoinMainScreen: React.FC = () => {
                       },
                     })
                   }
+                  activeOpacity={0.7}
                 >
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <Ionicons
-                      name={icon}
-                      size={22}
-                      color={iconColor}
-                      style={{ marginRight: 8 }}
-                    />
-                    <CustomText fontSize={16} fontWeight="500">
-                      {label}
-                    </CustomText>
-                  </View>
-
-                  <CustomText
-                    fontSize={14}
-                    color="#6b7280"
-                    style={{ marginTop: 4 }}
+                  <LinearGradient
+                    colors={[iconColor + "10", "#fff"]}
+                    style={styles.cardGradient}
                   >
-                    {formatFullDate(item.transactionDate)}
-                  </CustomText>
-
-                  <CustomText
-                    fontSize={16}
-                    fontWeight="600"
-                    color={borderColor}
-                    style={{ marginTop: 6 }}
-                  >
-                    {isOutgoing ? "-" : "+"}
-                    {formatCoins(item.coinCount)}
-                  </CustomText>
+                    <View style={styles.cardContent}>
+                      <View style={styles.cardRow}>
+                        <View style={styles.cardLeft}>
+                          <View
+                            style={[
+                              styles.iconCircle,
+                              { backgroundColor: iconColor + "20" },
+                            ]}
+                          >
+                            <Ionicons name={icon} size={20} color={iconColor} />
+                          </View>
+                          <View style={styles.cardMain}>
+                            <CustomText
+                              fontSize={16}
+                              fontWeight="500"
+                              numberOfLines={1}
+                            >
+                              {label}
+                            </CustomText>
+                            <CustomText
+                              fontSize={12}
+                              color="#6b7280"
+                              style={{ marginTop: 2 }}
+                            >
+                              {formatFullDate(item.transactionDate)}
+                            </CustomText>
+                          </View>
+                        </View>
+                        <CustomText
+                          fontSize={16}
+                          fontWeight="600"
+                          color={iconColor}
+                        >
+                          {isOutgoing ? "-" : "+"}
+                          {formatCoins(item.coinCount)}
+                        </CustomText>
+                      </View>
+                    </View>
+                  </LinearGradient>
                 </TouchableOpacity>
               );
             })
@@ -261,7 +286,7 @@ const CoinMainScreen: React.FC = () => {
           )}
         </View>
       </ScrollView>
-    </View>
+    </LinearGradient>
   );
 };
 
@@ -274,22 +299,34 @@ const styles = StyleSheet.create({
     height: 80,
     width: 80,
     borderRadius: 40,
-    backgroundColor: "#f3f4f6",
     justifyContent: "center",
     alignItems: "center",
+    shadowColor: themeColors.color2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   buttonRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: 12,
   },
-  actionButton: {
+  buttonWrapper: {
+    flex: 0.48,
+    borderRadius: 30,
+    overflow: "hidden",
+    shadowColor: themeColors.color4,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  gradientButton: {
     flexDirection: "row",
     alignItems: "center",
-    flex: 0.48,
-    paddingVertical: 12,
-    borderRadius: 8,
     justifyContent: "center",
+    paddingVertical: 12,
   },
   historyViewAllView: {
     flexDirection: "row",
@@ -298,16 +335,45 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   transactionCard: {
-    backgroundColor: "#fff",
-    borderRadius: 8,
-    padding: 12,
+    borderRadius: 16,
     marginBottom: 12,
-    borderLeftWidth: 5,
+    overflow: "hidden",
     shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: 1 },
-    shadowRadius: 3,
-    elevation: 1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
+    backgroundColor: "#fff",
+  },
+  cardGradient: {
+    padding: 12,
+  },
+  cardContent: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  cardRow: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  cardLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    marginRight: 8,
+  },
+  iconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+  },
+  cardMain: {
+    flex: 1,
   },
 });
 

@@ -11,6 +11,7 @@ import {
   Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { themeColors } from "../const/color";
 
 type MediaType = "image" | "video";
 
@@ -69,7 +70,7 @@ const ChatMediaModals: React.FC<Props> = ({
                 style={styles.iconBtn}
                 hitSlop={10}
               >
-                <Ionicons name="close" size={22} color="#111827" />
+                <Ionicons name="close" size={22} color={themeColors.color4} />
               </TouchableOpacity>
             </View>
 
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 5,
     borderRadius: 999,
-    backgroundColor: "#E5E7EB",
+    backgroundColor: `${themeColors.color3}40`,
     marginBottom: 12,
   },
   sheetHeaderRow: {
@@ -258,7 +259,7 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#111827",
+    color: themeColors.color4,
   },
   iconBtn: {
     padding: 6,
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 18,
     borderRadius: 14,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: `${themeColors.color2}20`,
     borderWidth: 1,
     borderColor: "#F3F4F6",
   },
@@ -301,7 +302,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 10,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: `${themeColors.color3}20`,
   },
   tipText: {
     marginLeft: 8,

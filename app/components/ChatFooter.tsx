@@ -20,6 +20,8 @@ import axios from "axios";
 import { useToast } from "react-native-toast-notifications";
 import ChatMediaModals from "./ChatMediaModals";
 import { useUserTotalCoins } from "../api/coinApi";
+import { themeColors } from "../const/color";
+
 const { width } = Dimensions.get("window");
 
 const mediaOptions = [
@@ -73,11 +75,11 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
       "keyboardDidShow",
-      () => setIsKeyboardVisible(true)
+      () => setIsKeyboardVisible(true),
     );
     const keyboardDidHideListener = Keyboard.addListener(
       "keyboardDidHide",
-      () => setIsKeyboardVisible(false)
+      () => setIsKeyboardVisible(false),
     );
 
     return () => {
@@ -94,7 +96,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
         {
           type: "progress",
           data: { progress: uploadProgress },
-        }
+        },
       );
     }
   }, [uploadProgress, isUploading]);
@@ -132,7 +134,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
         videoQuality: "high",
         selectionLimit: 1,
       },
-      handleVideoResponse
+      handleVideoResponse,
     );
   };
 
@@ -145,7 +147,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
         cameraType: "back",
         saveToPhotos: true,
       },
-      handleImageResponse
+      handleImageResponse,
     );
   };
 
@@ -158,7 +160,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
         selectionLimit: 1,
         includeExtra: true,
       },
-      handleImageResponse
+      handleImageResponse,
     );
   };
 
@@ -168,7 +170,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
       console.log("ImagePicker Error:", response.errorMessage);
       toast.show(
         "Failed to access camera or gallery. Please check permissions.",
-        { type: "danger" }
+        { type: "danger" },
       );
       return;
     }
@@ -213,7 +215,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
   const uploadAndSendFile = async (
     fileUri,
     fileType = "image",
-    duration = 0
+    duration = 0,
   ) => {
     setIsUploading(true);
     setUploadProgress(0);
@@ -250,11 +252,11 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
           onUploadProgress: (progressEvent) => {
             const percentCompleted = Math.min(
               100,
-              Math.round((progressEvent.loaded * 100) / progressEvent.total)
+              Math.round((progressEvent.loaded * 100) / progressEvent.total),
             );
             setUploadProgress(percentCompleted);
           },
-        }
+        },
       );
 
       const uploadedPath = res.data.filePath.replace(/\\/g, "/");
@@ -281,7 +283,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
         {
           type: "success",
           duration: 2000,
-        }
+        },
       );
     } catch (error) {
       console.error("Upload error:", error.response?.data || error.message);
@@ -292,7 +294,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
         {
           type: "danger",
           duration: 3000,
-        }
+        },
       );
     } finally {
       setIsUploading(false);
@@ -313,11 +315,11 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
           item.id === "1"
             ? pickFromGallery
             : item.id === "2"
-            ? pickFromCamera
-            : pickVideo
+              ? pickFromCamera
+              : pickVideo
         }
       >
-        <IconComponent name={item.icon} size={24} color="#FF7F50" />
+        <IconComponent name={item.icon} size={24} color={themeColors.color3} />
         <Text style={styles.mediaOptionText}>{item.name}</Text>
       </TouchableOpacity>
     );
@@ -346,7 +348,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
           style={styles.mediaButton}
           onPress={() => setMediaModalVisible(true)}
         >
-          <Ionicons name="add" size={24} color="#e91e63" />
+          <Ionicons name="add" size={24} color={themeColors.color2} />
         </TouchableOpacity>
 
         {/* Text Input */}
@@ -378,7 +380,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
               }}
             >
               <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-                <Ionicons name="gift" size={24} color="#e91e63" />
+                <Ionicons name="gift" size={24} color={themeColors.color2} />
               </Animated.View>
             </TouchableOpacity>
 
@@ -427,7 +429,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
 
           sendMessage(
             JSON.stringify({ type: "coin", amount, txId: result?.txId }),
-            "coin"
+            "coin",
           );
         }}
       />
@@ -438,20 +440,20 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: "#FFFFFF",
-    paddingBottom: Platform.OS === "ios" ? 20 : 10,
+    // paddingBottom: Platform.OS === "ios" ? 6 : 4,
     borderTopWidth: 1,
-    borderTopColor: "#F0F0F0",
+    borderTopColor: themeColors.color1,
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "flex-end",
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
     paddingVertical: 8,
     backgroundColor: "#FFFFFF",
   },
   mediaButton: {
     padding: 8,
-    marginRight: 8,
+    marginRight: 4,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -467,12 +469,14 @@ const styles = StyleSheet.create({
     color: "#333",
     textAlignVertical: "center",
     includeFontPadding: false,
+    borderWidth: 1,
+    borderColor: themeColors.color3,
   },
   sendButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#e91e63",
+    backgroundColor: themeColors.color2,
     justifyContent: "center",
     alignItems: "center",
     marginLeft: 8,
@@ -481,6 +485,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginLeft: 8,
+    // backgroundColor: "red",
   },
   actionButton: {
     padding: 8,
@@ -490,7 +495,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderTopWidth: 1,
-    borderTopColor: "#F0F0F0",
+    borderTopColor: themeColors.color3,
     backgroundColor: "#FFFFFF",
   },
   mediaOption: {
@@ -501,7 +506,7 @@ const styles = StyleSheet.create({
   mediaOptionText: {
     marginTop: 6,
     fontSize: 12,
-    color: "#666",
+    color: themeColors.color4,
   },
   modalContainer: {
     flex: 1,
@@ -524,7 +529,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: themeColors.color4,
   },
   modalOptions: {
     flexDirection: "row",
@@ -578,7 +583,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ccc",
   },
   previewSendButton: {
-    backgroundColor: "#e91e63",
+    backgroundColor: themeColors.color2,
   },
   previewButtonText: {
     color: "#fff",
