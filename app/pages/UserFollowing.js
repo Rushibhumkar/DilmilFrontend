@@ -295,7 +295,7 @@ export default function Following() {
         )}
       </View>
 
-      {/* Following List */}
+      {/* Following Listtt */}
       {isLoading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#e91e63" />
