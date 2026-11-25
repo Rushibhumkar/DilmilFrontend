@@ -1,6 +1,7 @@
+import { getMessaging, onNotificationOpenedApp, onMessage, getInitialNotification } from '@react-native-firebase/messaging';
 // components/CallManager.js
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import { Modal, View, Text, TouchableOpacity, StyleSheet, Animated, Alert, AppState } from 'react-native';
 import { useSocket } from '../services/SocketContext';
 import { router } from 'expo-router';
 import { Audio } from 'expo-av';
@@ -10,14 +11,20 @@ export default function CallManager({ currentUser }) {
     const [incomingCall, setIncomingCall] = useState(null);
     const [fadeAnim] = useState(new Animated.Value(0));
     const ringtoneRef = useRef(null);
+    const activeCallRef = useRef(null);
+    const notificationRef = useRef(null);
+    const expiryTimer = useRef(null);
 
     const playRingtone = async () => {
         try {
-            console.log('🔊 Playing ringtone...');
             const { sound } = await Audio.Sound.createAsync(
                 require('../../assets/audio/ringtone.mp3'),
                 { shouldPlay: true, isLooping: true }
             );
+            if (!activeCallRef.current) {
+                await sound.unloadAsync();
+                return;
+            }
             ringtoneRef.current = sound;
             await sound.playAsync();
         } catch (error) {
@@ -27,7 +34,6 @@ export default function CallManager({ currentUser }) {
 
     const stopRingtone = async () => {
         const sound = ringtoneRef.current;
-        console.log('🔕 Stopping ringtone...', sound);
         if (sound) {
             try {
                 await sound.stopAsync();
@@ -40,52 +46,96 @@ export default function CallManager({ currentUser }) {
     };
 
     useEffect(() => {
-        if (!socket || !currentUser) return;
-
-        const handleIncomingCall = ({ from, chatID, userName }) => {
-            setIncomingCall({ from, chatID, userName });
-            playRingtone();
-            Animated.timing(fadeAnim, {
-                toValue: 1,
-                duration: 300,
-                useNativeDriver: true,
-            }).start();
-        };
-
-        const handleCallDisconnected = () => {
-            console.log('INC Call disconnected');
+        if (!socket || !currentUser?.userID) return;
+        let mounted = true;
+        const pendingConnections = new Set();
+        const clearCall = (data = {}) => {
+            if (data.callId && activeCallRef.current?.callId !== data.callId) return;
+            activeCallRef.current = null;
+            clearTimeout(expiryTimer.current);
             stopRingtone();
-            Animated.timing(fadeAnim, {
-                toValue: 0,
-                duration: 300,
-                useNativeDriver: true,
-            }).start(() => setIncomingCall(null));
-
+            setIncomingCall(null);
         };
-
+        const handleIncomingCall = (data) => {
+            if (AppState.currentState !== 'active') return;
+            if (!data?.from || !data?.chatID || (data.to && data.to !== currentUser.userID)) return;
+            if (data.expiresAt && Number(data.expiresAt) <= Date.now()) return;
+            if (data.callId && activeCallRef.current?.callId === data.callId) return;
+            clearCall();
+            activeCallRef.current = data;
+            setIncomingCall(data);
+            playRingtone();
+            expiryTimer.current = setTimeout(() => clearCall(), Math.max(0, Number(data.expiresAt || Date.now() + 45000) - Date.now()));
+            Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }).start();
+        };
+        const receivePush = (message, opened = false) => {
+            const data = message?.data;
+            if (data?.type !== 'incoming-call' || data.to !== currentUser.userID) return;
+            if (opened && message.messageId === notificationRef.current) return;
+            if (opened) notificationRef.current = message.messageId;
+            const verify = () => {
+                pendingConnections.delete(verify);
+                if (!mounted) return;
+                socket.timeout(5000).emit('get-call-state', { callId: data.callId, userID: currentUser.userID }, (error, result) => {
+                    if (!mounted) return;
+                    if (!error && result?.active) handleIncomingCall(result.call);
+                    else if (opened) Alert.alert('Call ended', 'This call is no longer ringing.');
+                });
+            };
+            if (socket.connected) verify();
+            else {
+                pendingConnections.add(verify);
+                socket.once('connect', verify);
+            }
+        };
+        const recoverPendingCall = () => {
+            if (!mounted || AppState.currentState !== 'active' || !socket.connected) return;
+            socket.timeout(5000).emit('get-call-state', { userID: currentUser.userID }, (error, result) => {
+                if (mounted && !error && result?.active) handleIncomingCall(result.call);
+            });
+        };
+        socket.on('connect', recoverPendingCall);
+        const appStateSubscription = AppState.addEventListener('change', (state) => {
+            if (state === 'active') recoverPendingCall();
+        });
+        recoverPendingCall();
+        const onOpened = (message) => receivePush(message, true);
         socket.on('incoming-call', handleIncomingCall);
-        socket.on('incoming-call-disconnected', handleCallDisconnected);
-
+        socket.on('incoming-call-disconnected', clearCall);
+        const unsubscribeOpen = onNotificationOpenedApp(getMessaging(), onOpened);
+        const unsubscribeMessage = onMessage(getMessaging(), (message) => receivePush(message));
+        getInitialNotification(getMessaging()).then((message) => {
+            if (mounted && message) onOpened(message);
+        }).catch(() => {});
         return () => {
+            mounted = false;
+            pendingConnections.forEach((callback) => socket.off('connect', callback));
+            socket.off('connect', recoverPendingCall);
+            appStateSubscription.remove();
             socket.off('incoming-call', handleIncomingCall);
-            socket.off('incoming-call-disconnected', handleCallDisconnected);
+            socket.off('incoming-call-disconnected', clearCall);
+            unsubscribeOpen();
+            unsubscribeMessage();
+            clearCall();
         };
-    }, [socket, currentUser, fadeAnim]);
+    }, [socket, currentUser?.userID, fadeAnim]);
 
     const acceptCall = () => {
         if (!incomingCall) return;
-        socket.emit('accept-call', { to: incomingCall.from, from: currentUser.userID });
         router.push({
             pathname: '../pages/WebRTCComponent',
             params: {
                 from_: currentUser.userID,
                 to_: incomingCall.from,
                 chatID: incomingCall.chatID,
+                callId: incomingCall.callId,
                 isCaller: false,
                 currentUser_: JSON.stringify(currentUser),
                 status_: 'ringing',
             },
         });
+        activeCallRef.current = null;
+        clearTimeout(expiryTimer.current);
         stopRingtone();
         setIncomingCall(null);
     };
@@ -93,6 +143,8 @@ export default function CallManager({ currentUser }) {
     const rejectCall = () => {
         if (!incomingCall) return;
         socket.emit('reject-call', { to: incomingCall.from });
+        activeCallRef.current = null;
+        clearTimeout(expiryTimer.current);
         stopRingtone();
         setIncomingCall(null);
     };

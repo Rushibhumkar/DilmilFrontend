@@ -153,7 +153,7 @@ export default function OtherProfileScreen() {
         },
       });
     } catch (error) {
-      console.log("Error creating chat:", error);
+      ;
       if (error.response?.data?.data) {
         router.push({
           pathname: "../pages/ChatsScreen",

@@ -24,7 +24,7 @@ export default function App() {
           router.replace("./pages/login");
         }
       } catch (error) {
-        console.log("Auth check failed:", error);
+        ;
         router.replace("./pages/login");
       } finally {
         setLoading(false);

@@ -61,7 +61,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
     const [expanded, setExpanded] = useState(false);
     const [itemUserID, setItemUserID] = useState("");
     const video = useRef(null);
-    const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || "https://api-dating-app.iceweb.in";
+    const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
     // Get User ID
     useMemo(() => {
         const getUser = async () => {
@@ -159,7 +159,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
             const lastJson = newComments[newComments.length - 1];
             setHaveMoreComments(lastJson?.haveMore || false);
         } catch (error) {
-            console.log("Error fetching comments:", error);
+            ;
         }
 
         setIsCommentLoaded(true);
@@ -186,7 +186,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
             );
 
             // Update with actual server response if needed
-            console.log("Like successful:", response.data);
+            ;
         } catch (error) {
             console.error("Like error:", error.response?.data || error.message);
             // Revert optimistic update if failed
@@ -211,7 +211,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
                 }
             );
 
-            console.log("Dislike successful:", response.data);
+            ;
         } catch (error) {
             console.error("Dislike error:", error.response?.data || error.message);
             // Revert optimistic update if failed
@@ -221,7 +221,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
     };
 
     const deleteReel = async () => {
-        console.log("Clicked Delete");
+        ;
 
         try {
             await axios.delete(
@@ -231,7 +231,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
             Alert.alert("Deleted Successfully", "Your Post Deleted Successfully");
             router.replace("../pages/profile");
         } catch (error) {
-            console.log("Cannot delete the reel => ", error);
+            ;
         }
     };
 
@@ -300,7 +300,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
             setVideoComments((prev) => [newComment, ...prev]);
             setNewComment("");
         } catch (error) {
-            console.log("Cannot comment the reel => ", error);
+            ;
         }
     };
 
@@ -328,12 +328,12 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
                     prev.filter((comment) => comment.commentId !== commentId)
                 );
             } else {
-                console.log("Failed to delete comment:", response.data.msg);
+                ;
             }
             setDeleteCommentID(null);
         } catch (error) {
             setDeleteCommentID(null);
-            console.log("Error deleting comments:", error);
+            ;
         }
     };
 
@@ -342,7 +342,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
             await showFetchedComments({ pageNumber: pageNumber + 1 });
             setPageNumber((prev) => prev + 1);
         } else {
-            console.log("No further comments");
+            ;
             //setIsCommentLoaded(false);
         }
     };
@@ -359,7 +359,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
                 await video.current?.playAsync();
             }
         } catch (error) {
-            console.log("Error toggling video", error);
+            ;
         }
     };
 
@@ -383,7 +383,7 @@ const ReelItem = ({ item, shouldPlay, openShareOptions, currentIndex, index }) =
     }, [item.filepath]);
 
     useEffect(() => {
-        console.log("Hitting ThisHere =>", videoUrl);
+        ;
     }, [videoUrl]);
 
     return (

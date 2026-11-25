@@ -9,7 +9,7 @@ import { useDispatch } from "react-redux";
 import { useRouter } from "expo-router";
 import { login } from "../Redux/authSlice";
 import { storeData } from "../hooks/useAsyncStorage";
-import messaging from "@react-native-firebase/messaging";
+import { getMessaging, getToken } from "@react-native-firebase/messaging";
 import { API_AXIOS } from "../api/axiosInstance";
 
 GoogleSignin.configure({
@@ -33,8 +33,7 @@ export default function GoogleLogin() {
       const user = await GoogleSignin.signIn();
 
       if (user.type === "success" && user.data.user) {
-        const fcmToken = await messaging().getToken();
-        console.log("📲 Got FCM Token:", fcmToken);
+        const fcmToken = await getToken(getMessaging());
 
         const Response = await axios.post(
           `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/users/google-login`,
@@ -65,9 +64,8 @@ export default function GoogleLogin() {
                 fcmToken,
               });
               await storeData("fcmToken", fcmToken);
-              console.log("✅ FCM token updated after Google login:", fcmToken);
             } catch (err) {
-              console.log("⚠️ Error updating FCM token:", err.message);
+              console.error("⚠️ Error updating FCM token:", err.message);
             }
           }
 
@@ -79,11 +77,8 @@ export default function GoogleLogin() {
       }
     } catch (error) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
-        console.log("❌ Sign in cancelled");
       } else if (error.code === statusCodes.IN_PROGRESS) {
-        console.log("🔁 Sign in in progress");
       } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-        console.log("⚠️ Play Services not available");
       } else {
         console.error("❌ Error during Google login", error);
       }

@@ -77,7 +77,7 @@ const PurchaseCoin = () => {
         displayMessage = "Invalid payment data. Please check your details.";
       }
 
-      console.log("errrrosrr", error);
+      ;
 
       toast.show(displayMessage, {
         type: "danger",

@@ -18,6 +18,7 @@ const MessageItem = ({
   currentUser,
   setVideoDurations = () => {},
 }) => {
+  const isRead = item.isRead === true || item.isRead === 1 || item.isRead === "1";
   const alignStyle = isCurrentUser ? styles.alignRight : styles.alignLeft;
   return (
     <View
@@ -96,9 +97,9 @@ const MessageItem = ({
                     </Text>
                     {isCurrentUser && (
                       <MaterialIcons
-                        name={item.isRead ? "done-all" : "done"}
-                        size={14}
-                        color="rgba(0, 145, 255, 0.85)"
+                        name={isRead ? "done-all" : "done"}
+                        size={18}
+                        color={isRead ? "#006DB3" : "#59424F"}
                         style={styles.tickIcon}
                       />
                     )}
@@ -136,9 +137,9 @@ const MessageItem = ({
               </Text>
               {isCurrentUser && (
                 <MaterialIcons
-                  name={item.isRead ? "done-all" : "done"}
-                  size={14}
-                  color="rgba(0, 145, 255, 0.85)"
+                  name={isRead ? "done-all" : "done"}
+                  size={18}
+                  color={isRead ? "#006DB3" : "#59424F"}
                   style={styles.tickIcon}
                 />
               )}
@@ -208,9 +209,9 @@ const MessageItem = ({
               </Text>
               {isCurrentUser && (
                 <MaterialIcons
-                  name={item.isRead ? "done-all" : "done"}
-                  size={14}
-                  color="rgba(0, 145, 255, 0.85)"
+                  name={isRead ? "done-all" : "done"}
+                  size={18}
+                  color={isRead ? "#006DB3" : "#59424F"}
                   style={styles.tickIcon}
                 />
               )}
@@ -249,9 +250,9 @@ const MessageItem = ({
               </Text>
               {isCurrentUser && (
                 <MaterialIcons
-                  name={item.isRead ? "done-all" : "done"}
-                  size={14}
-                  color="rgba(0, 145, 255, 0.85)"
+                  name={isRead ? "done-all" : "done"}
+                  size={18}
+                  color={isRead ? "#006DB3" : "#59424F"}
                   style={styles.tickIcon}
                 />
               )}

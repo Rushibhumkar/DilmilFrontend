@@ -146,7 +146,7 @@ export default function Header({ isTransparent = false }) {
   // Refresh when shouldRefresh changes
   useEffect(() => {
     if (shouldRefresh && shouldRefresh === true && user?.userID) {
-      console.log("Refreshing coins...");
+      ;
       dispatch(fetchUserCoins(user.userID));
       dispatch(completeRefresh());
     }
@@ -403,7 +403,7 @@ export default function Header({ isTransparent = false }) {
               try {
                 await socket?.disconnect();
               } catch (error) {
-                console.log(error);
+                ;
               }
               try {
                 await DatabaseService.resetDatabase();

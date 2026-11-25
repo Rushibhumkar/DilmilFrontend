@@ -54,7 +54,7 @@ export const isLogin = async () => {
 export const clearAllAsyncData = async () => {
   try {
     await AsyncStorage.clear();
-    console.log('All data cleared successfully.');
+    ;
   } catch (error) {
     console.error('Error clearing data: ', error);
   }

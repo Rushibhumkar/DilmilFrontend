@@ -5,12 +5,12 @@ const BASE_URL = "/payment";
 
 export const initiatePayment = async (paymentData: any) => {
   try {
-    console.log("🟡 [initiatePayment] Request URL:", `${BASE_URL}/initiate`);
-    console.log("🟡 [initiatePayment] Request Body:", paymentData);
+    ;
+    ;
 
     const res = await API_AXIOS.post(`${BASE_URL}/initiate`, paymentData);
 
-    console.log("🟢 [initiatePayment] Response Status:", res.status);
+    ;
     myConsole("🟢 [initiatePayment] Response Data:", res.data);
 
     if (!res.data?.status) {
@@ -19,9 +19,9 @@ export const initiatePayment = async (paymentData: any) => {
 
     return res.data;
   } catch (err: any) {
-    console.log("🔴 [initiatePayment] ERROR STATUS:", err?.response?.status);
-    console.log("🔴 [initiatePayment] ERROR DATA:", err?.response?.data);
-    console.log("🔴 [initiatePayment] ERROR MESSAGE:", err.message);
+    ;
+    ;
+    ;
 
     throw err.response?.data || err;
   }
@@ -43,7 +43,7 @@ export const processPayment = async (paymentData: any) => {
 
 export const initiatePayout = async (payoutData: any) => {
   try {
-    console.log("📡 Sending payout data to backend:", payoutData);
+    ;
 
     const res = await API_AXIOS.post(`${BASE_URL}/payout-initiate`, payoutData);
 

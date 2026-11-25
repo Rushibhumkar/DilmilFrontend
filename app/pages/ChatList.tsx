@@ -65,7 +65,7 @@ const ChatList = () => {
 
     const initApp = async () => {
       try {
-        console.log("Initializing app...");
+        ;
         await DatabaseService.clearOldCachedImages();
 
         setIsDbReady(true);
@@ -90,7 +90,7 @@ const ChatList = () => {
 
   const fetchChatList = async () => {
     if (!user?.userID) {
-      console.log("[fetchChatList] No user ID available, skipping fetch");
+      ;
       return;
     }
 
@@ -100,7 +100,7 @@ const ChatList = () => {
       const localChats = dedupeChats(localChatsRaw);
 
       if (!isConnected) {
-        console.log("[fetchChatList] Device is offline - showing local data");
+        ;
         setChatList(localChats);
         return;
       }
@@ -111,11 +111,7 @@ const ChatList = () => {
         );
 
         if (response.data?.success) {
-          console.log(
-            "[fetchChatList] Server returned",
-            response.data.data.length,
-            "chats",
-          );
+          ;
 
           const imageCachingPromises = response.data.data
             .filter((chat) => chat.profilePic)
@@ -170,7 +166,7 @@ const ChatList = () => {
         setChatList([]);
       }
     } finally {
-      console.log("[fetchChatList] Fetch process completed");
+      ;
       setLoading(false);
       setRefreshing(false);
     }
@@ -223,11 +219,11 @@ const ChatList = () => {
 
   useFocusEffect(
     useCallback(() => {
-      console.log("Chat list focused");
+      ;
       fetchChatList();
       if (socket && user?.userID) {
         const handlechatListUpdate = (message) => {
-          console.log("New message received via socket:", message);
+          ;
           fetchChatList();
           // Add new message to local DB
           DatabaseService.saveMessage(message).catch((err) => {

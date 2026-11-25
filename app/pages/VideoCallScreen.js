@@ -34,11 +34,11 @@ const VideoCallScreen = () => {
     const toast = useToast();
 
     useEffect(() => {
-        console.log("🎥 caller:", caller);
-        console.log("🎥 receiver:", receiver);
-        console.log("🎥 chatID:", chatID);
-        console.log("🎥 isCaller:", isCaller)
-        console.log("🎥 status:", status);
+        ;
+        ;
+        ;
+        ;
+        ;
     }, [caller, receiver, chatID, isCaller, status_]);
 
     const requestPermissions = async () => {
@@ -67,7 +67,7 @@ const VideoCallScreen = () => {
         };
 
         pc.current.ontrack = (event) => {
-            console.log("✅ ontrack", event);
+            ;
             if (event.streams[0]) {
                 const remote = event.streams[0];
                 setRemoteStream(remote);
@@ -90,17 +90,17 @@ const VideoCallScreen = () => {
             }
         });
 
-        console.log('🎥 Got stream:', stream);
-        console.log('🎥 Video tracks:', stream.getVideoTracks());
+        ;
+        ;
 
         const videoTrack = stream.getVideoTracks()[0];
         if (!videoTrack) {
             console.warn("❌ No video track received from getUserMedia!");
         } else {
-            console.log("✅ Video track OK:", videoTrack);
-            console.log("🎥 readyState:", videoTrack.readyState);
-            console.log("🎥 muted:", videoTrack.muted);
-            console.log("🎥 settings:", videoTrack.getSettings?.());
+            ;
+            ;
+            ;
+            ;
         }
 
 
@@ -183,12 +183,12 @@ const VideoCallScreen = () => {
             const granted = await requestPermissions();
             if (!granted) return null;
             if (isCaller) {
-                console.log('Calling...');
+                ;
                 setStatus('Calling...');
                 startCall();
 
             } else {
-                console.log('Connected');
+                ;
                 setStatus('Connected');
             }
 

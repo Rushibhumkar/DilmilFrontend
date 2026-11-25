@@ -28,7 +28,6 @@ export const initDatabase = async () => {
 
     await createIndexes(dbInstance);
 
-    console.log("Database initialized successfully");
     return dbInstance;
   } catch (error) {
     console.error("Database initialization failed:", error);
@@ -171,7 +170,6 @@ const createIndexes = async (db) => {
         reject(error);
       },
       () => {
-        console.log("All indexes created successfully");
         resolve();
       }
     );
@@ -221,14 +219,10 @@ const migrateDatabase = async (db) => {
       const hasUserID = chatColumns.some((col) => col.name === "userID");
 
       if (!hasUserID) {
-        console.log(
-          "Migrating chats table to add userID column and other fields"
-        );
 
         // Backup existing chats
         const oldChats = await executeSql("SELECT * FROM chats");
         const chatRows = oldChats.rows.raw();
-        console.log(`Migrating ${chatRows.length} chat records`);
 
         await executeSql(`
           CREATE TABLE chats_new (
@@ -282,12 +276,9 @@ const migrateDatabase = async (db) => {
         // Replace old table
         await executeSql("DROP TABLE chats");
         await executeSql("ALTER TABLE chats_new RENAME TO chats");
-        console.log("Chats table migration completed successfully");
       } else {
-        console.log("Chats table already has userID, skipping migration");
       }
     } else {
-      console.log("Chats table does not exist yet, skipping migration");
     }
 
     // --- MIGRATION FOR MESSAGES TABLE ---
@@ -303,16 +294,10 @@ const migrateDatabase = async (db) => {
       );
 
       if (!hasThumbnail) {
-        console.log("Migrating messages table to add thumbnailUri column");
         await executeSql(`ALTER TABLE messages ADD COLUMN thumbnailUri TEXT`);
-        console.log("Messages table migration completed successfully");
       } else {
-        console.log(
-          "Messages table already has thumbnailUri, skipping migration"
-        );
       }
     } else {
-      console.log("Messages table does not exist yet, skipping migration");
     }
   } catch (error) {
     console.error("Migration error:", error);
@@ -332,14 +317,12 @@ export const DatabaseService = {
       // recreate empty schema
       await createTables(dbInstance || (await initDatabase()));
       await createIndexes(dbInstance);
-      console.log("[DB] Local database reset completed");
     } catch (e) {
       console.error("[DB] resetDatabase error:", e);
       throw e;
     }
   },
   saveChatList: async (chatList, userID) => {
-    console.log("[saveChatList] Starting with", chatList.length, "chats");
     try {
       await executeSql("BEGIN TRANSACTION");
 
@@ -347,11 +330,6 @@ export const DatabaseService = {
       const deleteResult = await executeSql(
         "DELETE FROM chats WHERE userID = ?",
         [userID]
-      );
-      console.log(
-        "[saveChatList] Deleted",
-        deleteResult.rowsAffected,
-        "old chats"
       );
 
       // Use INSERT OR REPLACE to handle duplicates
@@ -404,7 +382,6 @@ export const DatabaseService = {
         [userID]
       );
       const chats = result.rows.raw();
-      console.log("Raw database result:", chats.length, "chats found");
       return chats;
     } catch (error) {
       console.error("Error in getChatList:", error);
@@ -495,7 +472,6 @@ export const DatabaseService = {
        WHERE messageID = ?`,
         [thumbnailUri, messageID]
       );
-      console.log(`[DB] Thumbnail updated for message ${messageID}`);
     } catch (error) {
       console.error("[DB] Error updating thumbnail:", error);
       throw error;

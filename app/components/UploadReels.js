@@ -21,17 +21,11 @@ export default async function UploadReels(userID, video, title, description) {
       )
       .catch((error) => {
         if (error.response) {
-          console.log("Server responded with:", error.response.data);
+          ;
         } else if (error.request) {
-          console.log(
-            "Request was made but no response received:",
-            error.request
-          );
+          ;
         } else {
-          console.log(
-            "Something happened in setting up the request:",
-            error.message
-          );
+          ;
         }
       });
 

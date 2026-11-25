@@ -111,9 +111,9 @@ export default function EditProfileScreen() {
 
   const handleResponse = async (response) => {
     if (response.didCancel) {
-      console.log("User cancelled image picker");
+      ;
     } else if (response.errorCode) {
-      console.log("Image picker error: ", response.errorMessage);
+      ;
     } else {
       const asset = response.assets?.[0];
       if (asset) {
@@ -173,19 +173,13 @@ export default function EditProfileScreen() {
             alert("Failed to upload image. Please try again.");
           }
         } catch (error) {
-          console.log("Axios error object:", error);
+          ;
           if (error.response) {
-            console.log("Server responded with:", error.response.data);
+            ;
           } else if (error.request) {
-            console.log(
-              "Request was made but no response received:",
-              error.request,
-            );
+            ;
           } else {
-            console.log(
-              "Something happened in setting up the request:",
-              error.message,
-            );
+            ;
           }
           alert("An error occurred while uploading the image.", error.message);
         } finally {

@@ -11,8 +11,17 @@ export const sendCoins = async (payload: {
     const response = await API_AXIOS.post(`/coins/send-coin`, payload);
     return response.data;
   } catch (error: any) {
-    // console.error("Error sending coins:", error?.response?.data || error);
-    throw new Error(error?.response?.data?.msg || "Error sending coins");
+    const data = error?.response?.data;
+    const message = data?.msg || data?.message ||
+      "Could not confirm gift delivery. Check your connection and refresh your balance before trying again.";
+    throw Object.assign(new Error(message), {
+      code: data?.code || error.code || "TRANSFER_STATUS_UNKNOWN",
+      status: error.response?.status,
+      endpoint: `${API_AXIOS.defaults.baseURL}/coins/send-coin`,
+      transportReason: !error.response && typeof error.request?._response === "string"
+        ? error.request._response.slice(0, 200)
+        : undefined,
+    });
   }
 };
 

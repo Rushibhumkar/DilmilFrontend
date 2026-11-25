@@ -55,7 +55,7 @@ const ResetPasswordScreen = () => {
       if (response.data.status) {
         setSuccessModalVisible(true);
       } else {
-        console.log("errrro");
+        ;
         toastRef.current?.show(`❌ ${response.data.msg}`, { type: "danger" });
       }
     } catch (error) {

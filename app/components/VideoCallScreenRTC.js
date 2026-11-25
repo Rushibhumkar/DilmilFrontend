@@ -72,7 +72,7 @@ const VideoCallScreen = () => {
         const initCall = async () => {
             const granted = await requestPermissions();
             if (!granted) return null;
-            console.log('Caller:', caller);
+            ;
 
             if (caller) {
                 const stream = await mediaDevices.getUserMedia({
@@ -84,14 +84,10 @@ const VideoCallScreen = () => {
                     }
                 });
                 setLocalStream(stream);
-                console.log('Local stream:', stream);
+                ;
 
                 setLocalStreamURL(stream.toURL());
-                console.log('Starting call', {
-                    to: receiver,
-                    from: caller,
-                    chatID: chatID
-                });
+                ;
 
                 socket.emit('start-call', {
                     to: receiver,
@@ -128,13 +124,13 @@ const VideoCallScreen = () => {
             });
 
             peerConnection.ontrack = (event) => {
-                console.log("✅ ontrack event received:", event);
+                ;
 
                 if (event.streams && event.streams[0]) {
                     const inboundStream = event.streams[0];
                     setRemoteStream(inboundStream);
                     setRemoteStreamURL(inboundStream.toURL());
-                    console.log("🎥 Remote stream set:", inboundStream.toURL());
+                    ;
                 } else {
                     console.warn("⚠️ ontrack received without stream");
                 }
@@ -185,13 +181,13 @@ const VideoCallScreen = () => {
                 const answer = await pc.createAnswer();
                 await pc.setLocalDescription(answer);
 
-                console.log("\n\nanswering from ", from, "to", to);
+                ;
 
                 socket.emit("answer", { from, to, answer: pc.localDescription });
             });
 
             socket.on("call-rejected", async () => {
-                console.log("Call Declined");
+                ;
 
                 const pc = await PeerConnection.getInstance();
                 pc.close();
@@ -241,7 +237,7 @@ const VideoCallScreen = () => {
             if (audioTrack) {
                 audioTrack.enabled = !audioTrack.enabled;
                 setIsMuted(!audioTrack.enabled);
-                console.log('Mic muted:', !audioTrack.enabled);
+                ;
             }
         }
     };
@@ -250,14 +246,14 @@ const VideoCallScreen = () => {
         if (localStream.current) {
             const videoTrack = localStream.current.getVideoTracks()[0];
             if (videoTrack && videoTrack._switchCamera) {
-                console.log('Switching camera');
+                ;
                 videoTrack._switchCamera();
             }
         }
     };
 
     const endCall = () => {
-        console.log('Ending call');
+        ;
         socket.emit("user-video-call-disconnect", { from, to });
         socket.emit('end-call', {
             to: isCaller === 'true' ? receiver : caller
@@ -272,7 +268,7 @@ const VideoCallScreen = () => {
         if (remoteStream) {
             const url = remoteStream.toURL();
             setRemoteStreamURL(url);
-            console.log("🎥 Remote stream URL set:", url);
+            ;
         }
     }, [remoteStream]);
 
@@ -280,7 +276,7 @@ const VideoCallScreen = () => {
         if (localStream) {
             const url = localStream.toURL();
             setLocalStreamURL(url);
-            console.log("📹 Local stream URL set:", url);
+            ;
         }
     }, [localStream]);
     return (

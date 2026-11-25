@@ -5,21 +5,19 @@ import {
   Image,
   StyleSheet,
   FlatList,
-  Dimensions,
+  useWindowDimensions,
   TouchableOpacity,
   Platform,
 } from "react-native";
-import { ResizeMode } from "expo-av";
 import { useRouter } from "expo-router";
 import axios from "axios";
 import { myConsole } from "../utils/myConsole";
 import { LinearGradient } from "expo-linear-gradient";
 import { themeColors } from "../const/color";
 
-const { width: screenWidth } = Dimensions.get("window");
-const cardWidth = screenWidth / 2 - 15;
 
-const VideoCard = ({ item }) => {
+
+const VideoCard = ({ item, cardWidth }) => {
   const router = useRouter();
 
   return (
@@ -31,17 +29,17 @@ const VideoCard = ({ item }) => {
           params: { reel: JSON.stringify(item) },
         });
       }}
-      style={styles.cardTouchable}
+      style={[styles.cardTouchable, { width: cardWidth }]}
     >
       <LinearGradient
         colors={[themeColors.color1 + "20", themeColors.color2 + "20"]}
         style={styles.card}
       >
         <Image
-          resizeMode={ResizeMode.COVER}
           source={{
             uri: `${process.env.EXPO_PUBLIC_API_BASE_URL}${item.filepath}-thumbnail.png?token`,
           }}
+          resizeMode="contain"
           style={styles.image}
         />
 
@@ -67,6 +65,8 @@ const VideoCard = ({ item }) => {
 };
 
 const VideoList = (props) => {
+  const { width } = useWindowDimensions();
+  const cardWidth = Math.max(1, (width - 30) / 2);
   const [Database, setDatabase] = useState([]);
   const [pageNumber, setPageNumber] = useState(1);
   const [haveMoreReels, setHaveMoreReels] = useState(false);
@@ -117,7 +117,7 @@ const VideoList = (props) => {
         setHaveMoreReels(false);
       }
     } catch (error) {
-      console.log("Fetch error", error);
+      ;
     }
   }, []);
 
@@ -143,7 +143,7 @@ const VideoList = (props) => {
           horizontal={false}
           columnWrapperStyle={styles.columnWrapper}
           keyExtractor={(item, index) => `${item.id ?? "no-id"}-${index}`}
-          renderItem={({ item }) => <VideoCard item={item} />}
+          renderItem={({ item }) => <VideoCard item={item} cardWidth={cardWidth} />}
           onEndReached={CheckLastReel}
           onEndReachedThreshold={0.5}
           showsVerticalScrollIndicator={false}
@@ -176,8 +176,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   cardTouchable: {
-    width: cardWidth,
-    height: 220,
+    aspectRatio: 4 / 3,
     borderRadius: 20,
     overflow: "hidden",
     ...Platform.select({

@@ -1,17 +1,31 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Dimensions, StyleSheet, FlatList } from 'react-native';
+import { View, StyleSheet, FlatList } from 'react-native';
 import * as FileSystem from 'expo-file-system';
-import Header from '../components/header';
 import Footer from '../components/footer';
-import { router, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import ReelItem from '../components/ReelItem';
 import axios from 'axios';
 import { useSelector } from "react-redux";
-import { StatusBar } from 'expo-status-bar';
-const { width, height } = Dimensions.get("window");
+
 
 const Reels = (props) => {
-  const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || "https://api-dating-app.iceweb.in";
+  const listRef = useRef(null);
+  const activeIndexRef = useRef(0);
+  const [pageHeight, setPageHeight] = useState(0);
+  const [isMuted, setIsMuted] = useState(false);
+  const toggleSound = useCallback(() => setIsMuted((muted) => !muted), []);
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60, minimumViewTime: 80 }).current;
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    const visibleIndex = viewableItems.find((entry) => entry.isViewable)?.index;
+    if (visibleIndex != null) {
+      activeIndexRef.current = visibleIndex;
+      setCurrentViewableItemIndex(visibleIndex);
+    }
+  }).current;
+  useEffect(() => {
+    if (pageHeight > 0) listRef.current?.scrollToOffset({ offset: activeIndexRef.current * pageHeight, animated: false });
+  }, [pageHeight]);
+  const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
   const paramsData = useLocalSearchParams();
   const [pageNumber, setPageNumber] = useState(1);
   const [currentViewableItemIndex, setCurrentViewableItemIndex] = useState(0);
@@ -42,13 +56,13 @@ const Reels = (props) => {
         // Remove If Already Exists in Database
         const existingIds = new Set(Database.map((c) => c.reelId));
         const filtered = fetchedReels.filter((c) => !existingIds.has(c.reelId));
-        // setDatabase([...Database, ...filtered]); 
+        // setDatabase([...Database, ...filtered]);
         setDatabase((prev) => [...prev, ...filtered]);
       } else {
         setDatabase((prev) => [...prev, ...fetchedReels]);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -62,7 +76,6 @@ const Reels = (props) => {
       setPageNumber((prev) => prev + 1);
       await fetchReels({ pageNumber: pageNumber + 1 });
     } else {
-      console.log("No more reels");
     }
   };
 
@@ -78,10 +91,8 @@ const Reels = (props) => {
         const fileInfo = await FileSystem.getInfoAsync(fileUri);
 
         if (!fileInfo.exists) {
-          console.log('🔽 Downloading:', filename);
           await FileSystem.downloadAsync(remoteUri, fileUri);
         } else {
-          console.log('✅ Already cached:', filename);
         }
 
 
@@ -103,7 +114,6 @@ const Reels = (props) => {
           const excessFiles = sorted.slice(0, allFiles.length - MAX_CACHE_FILES);
           for (const f of excessFiles) {
             await FileSystem.deleteAsync(`${REELS_CACHE_DIR}${f.file}`, { idempotent: true });
-            console.log('🗑️🗑️🗑️ Removed old cached video:', f.file);
           }
         }
       } catch (err) {
@@ -112,7 +122,7 @@ const Reels = (props) => {
     };
 
     for (let i = 0; i < Database.length; i++) {
-      if (i === currentViewableItemIndex + 2 || i === currentViewableItemIndex + 1) {
+      if (i === currentViewableItemIndex + 2) {
         const remoteUri = `${BASE_URL}/reels${Database[i].filepath}`;
         const filename = Database[i].filepath.replace(/\//g, '_');
         const fileUri = `${REELS_CACHE_DIR}${filename}`;
@@ -125,58 +135,58 @@ const Reels = (props) => {
     };
   }, [currentViewableItemIndex]);
   return (
-    <View
-      style={{
-        width: width,
-        flex: 1,
-        backgroundColor: 'white',
-        position: 'relative',
-        backgroundColor: 'white',
+    <View style={styles.root}>
+      <View style={styles.container} onLayout={({ nativeEvent }) => {
+        const height = nativeEvent.layout.height;
+        if (height > 0) setPageHeight(height);
       }}>
-      <Header isTransparent={true} />
-      <View style={styles.container}>
-        <FlatList
-          
+        {pageHeight > 0 && <FlatList
+          ref={listRef}
+          style={styles.container}
           data={Database}
           onEndReached={CheckLastReel}
           pagingEnabled
-          snapToInterval={height}
+          snapToInterval={pageHeight}
           snapToAlignment="start"
+          disableIntervalMomentum
           decelerationRate="fast"
-          keyExtractor={(item, index) => index.toString()}
-          extraData={currentViewableItemIndex}
-          renderItem={({ item, index }) =>
-            index === currentViewableItemIndex ? (
-              <ReelItem
+          bounces={false}
+          overScrollMode="never"
+          contentInsetAdjustmentBehavior="never"
+          automaticallyAdjustContentInsets={false}
+          getItemLayout={(_, index) => ({ length: pageHeight, offset: pageHeight * index, index })}
+          keyExtractor={(item, index) => String(item.reelId ?? index)}
+          extraData={{ currentViewableItemIndex, isMuted }}
+          renderItem={({ item, index }) => (
+            <View style={{ height: pageHeight, width: '100%' }}>
+              {Math.abs(index - currentViewableItemIndex) <= 1 && <ReelItem
                 item={item}
+                isMuted={isMuted}
+                onToggleMute={toggleSound}
                 shouldPlay={index === currentViewableItemIndex}
                 index={index}
                 currentUser={currentUser}
                 currentUserID={currentUser?.userID}
                 currentIndex={currentViewableItemIndex}
-                isLastItem={index === Database.length - 1}
-              />
-            ) : (
-              <View style={{ height }} /> // placeholder to keep the scroll height consistent
-            )
-          }
+              />}
+            </View>
+          )}
           showsVerticalScrollIndicator={false}
-          viewabilityConfig={{
-            itemVisiblePercentThreshold: 80,
+          viewabilityConfig={viewabilityConfig}
+          onViewableItemsChanged={onViewableItemsChanged}
+          onMomentumScrollEnd={({ nativeEvent }) => {
+            if (!Database.length) return;
+            const nextIndex = Math.max(0, Math.min(Database.length - 1, Math.round(nativeEvent.contentOffset.y / pageHeight)));
+            activeIndexRef.current = nextIndex;
+            setCurrentViewableItemIndex(nextIndex);
           }}
-          onViewableItemsChanged={useRef(({ viewableItems }) => {
-            if (viewableItems.length > 0) {
-              setCurrentViewableItemIndex(viewableItems[0].index ?? 0);
-            }
-          }).current}
-          windowSize={2} // Only render current + 1 screen ahead
-          initialNumToRender={1}
-          maxToRenderPerBatch={1}
-          removeClippedSubviews={true}
+          windowSize={3}
+          initialNumToRender={2}
+          maxToRenderPerBatch={3}
+          removeClippedSubviews={false}
           onEndReachedThreshold={0.5}
-        />
+        />}
       </View>
-
       <Footer />
     </View>
   );
@@ -185,13 +195,12 @@ const Reels = (props) => {
 export default Reels;
 
 const styles = StyleSheet.create({
-  VideoContainer: {
-    height,
-    backgroundColor: 'black',
+  root: {
+    flex: 1,
+    backgroundColor: "#000000"
   },
-  video: {
-    width: '100%',
-    height:height,
-  },
-  container: { flex: 1, backgroundColor: "#000" },
+  container: {
+    flex: 1,
+    backgroundColor: "#000000"
+  }
 });

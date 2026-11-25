@@ -127,7 +127,7 @@ export default function ProfileScreen() {
           buttonPositive: "OK",
         },
       );
-      console.log("Camera permission granted:", granted);
+      ;
 
       if (granted === PermissionsAndroid.RESULTS.GRANTED) {
         const options = {
@@ -152,14 +152,14 @@ export default function ProfileScreen() {
 
           launchCamera(options, handleResponse);
         } catch (error) {
-          console.log("Error launching camera:", error);
+          ;
         }
 
         Alert.alert(
           "Camera permission denied",
           "You need to allow camera access to use this feature.",
         );
-        console.log("Camera permission denied");
+        ;
       }
     } catch (err) {
       console.warn(err);
@@ -202,9 +202,9 @@ export default function ProfileScreen() {
 
   const handleResponse = (response) => {
     if (response.didCancel) {
-      console.log("User cancelled image picker");
+      ;
     } else if (response.errorCode) {
-      console.log("Image picker error: ", response.errorMessage);
+      ;
     } else {
       const asset = response.assets?.[0];
       if (asset) {

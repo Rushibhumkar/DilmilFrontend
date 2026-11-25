@@ -48,7 +48,7 @@ export default function FollowingScreen() {
   }, []);
 
   const showFollowers = async (user) => {
-    console.log("Fetching following data for user:", user.userID);
+    ;
     setIsLoading(true);
     try {
       const response = await axios.get(
@@ -93,7 +93,7 @@ export default function FollowingScreen() {
       setShowSuggestions(true);
       setIsSuggestionsLoading(false);
     } catch (error) {
-      console.log("Suggested user fetch error:", error);
+      ;
     }
   };
 

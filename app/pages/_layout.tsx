@@ -47,7 +47,7 @@ export default function Layout() {
         const parsedUser = JSON.parse(storedUser);
         setUser(parsedUser);
       } catch (error) {
-        console.log("Error loading user:", error);
+        ;
       }
     };
     getUser();
@@ -55,12 +55,12 @@ export default function Layout() {
 
   const clearOldVideos = async () => {
     // Clear old videos log
-    console.log("🗑️ Started Clearing old reels...");
+    ;
 
     try {
       const dirInfo = await FileSystem.getInfoAsync(REELS_CACHE_DIR);
       if (!dirInfo.exists) {
-        console.log("📁 Reels cache directory missing. Creating...");
+        ;
         await FileSystem.makeDirectoryAsync(REELS_CACHE_DIR, {
           intermediates: true,
         });
@@ -83,7 +83,7 @@ export default function Layout() {
           now - modifiedAt * 1000 > THIRTY_MINUTES
         ) {
           await FileSystem.deleteAsync(fileUri, { idempotent: true });
-          console.log("🗑️ Deleted old reel:", file);
+          ;
         }
       }
     } catch (error) {

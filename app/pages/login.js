@@ -25,20 +25,13 @@ import FontistoIcons from "react-native-vector-icons/Fontisto";
 import { ActivityIndicator } from "react-native-paper";
 import GoogleLogin from "../components/GoogleLogin";
 import { useSocket } from "../services/SocketContext";
-import messaging from "@react-native-firebase/messaging";
 import { API_AXIOS } from "../api/axiosInstance";
 import { color, themeColors } from "../const/color";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const [email, setEmail] = useState("testing@dev.com");
-  const [password, setPassword] = useState("testing@dev.com");
-  // const [email, setEmail] = useState("tttt@gmail.com");
-  // const [password, setPassword] = useState("tttttttt");
-  // const [email, setEmail] = useState("test@test");
-  // const [password, setPassword] = useState("test@test");
-  // const [email, setEmail] = useState("");
-  // const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isValidating, setIsValidating] = useState(false);
   const [error, setError] = useState("");
@@ -74,7 +67,6 @@ export default function LoginScreen() {
     try {
       await login_(email, password);
     } catch (err) {
-      console.log(err);
       Alert.alert("Error", "Something went wrong. Please try again.");
       setIsValidating(false);
     }
@@ -94,7 +86,7 @@ export default function LoginScreen() {
           headers: {
             "Content-Type": "application/json",
           },
-        }
+        },
       )
       .then(async function (response) {
         if (response?.data?.status === true) {
@@ -104,34 +96,11 @@ export default function LoginScreen() {
           await storeData("accessToken", response.data.data.accessToken);
           await storeData(
             "refreshToken",
-            JSON.stringify(response.data.data.refreshToken)
+            JSON.stringify(response.data.data.refreshToken),
           );
           await storeData("User", JSON.stringify(user));
 
           dispatch(login(user));
-
-          // 🔹 Immediately register FCM after login (no reload needed)
-          try {
-            const authStatus = await messaging().requestPermission();
-            const enabled =
-              authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-              authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-
-            if (enabled) {
-              const fcmToken = await messaging().getToken();
-              if (fcmToken) {
-                await API_AXIOS.post("/users/update-user", {
-                  userID: user.userID,
-                  fcmToken,
-                });
-                console.log("✅ FCM token updated on login:", fcmToken);
-              }
-            } else {
-              console.log("❌ Notification permission not granted");
-            }
-          } catch (err) {
-            console.log("⚠️ FCM setup error after login:", err);
-          }
 
           setTimeout(() => {
             setReload((prev) => !prev);
@@ -141,10 +110,15 @@ export default function LoginScreen() {
         setIsValidating(false);
       })
       .catch(function (error) {
-        console.log("errorrrr", error);
-        if (error.response && error.response?.status === 400) {
-          setError(error.response.data.msg);
-        }
+        const message =
+          error.response?.data?.msg || error.response?.data?.message;
+        console.error("Login request failed", {
+          status: error.response?.status,
+          message: message || error.message,
+        });
+        setError(
+          message || "Unable to sign in. Check your connection and try again.",
+        );
         setIsValidating(false);
       });
   };
@@ -164,7 +138,10 @@ export default function LoginScreen() {
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-               <StatusBar barStyle="dark-content" backgroundColor={themeColors.color3} />
+            <StatusBar
+              barStyle="dark-content"
+              backgroundColor={themeColors.color3}
+            />
             <View style={styles.formBox}>
               {/* Header */}
               <View style={styles.header}>
@@ -255,7 +232,7 @@ export default function LoginScreen() {
                     style={styles.errorContainer}
                     entering={Animated.spring(
                       { opacity: 1, translateY: 0 },
-                      { useNativeDriver: true }
+                      { useNativeDriver: true },
                     )}
                   >
                     <Ionicons name="alert-circle" size={18} color="#ff6b6b" />

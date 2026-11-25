@@ -34,5 +34,12 @@ allprojects {
   }
 }
 
+// Keep the app aligned with Play's API 36 target requirement.
+// Set these before Expo's root plugin, which supplies defaults only when unset.
+ext {
+  compileSdkVersion = 36
+  targetSdkVersion = 36
+}
+
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"

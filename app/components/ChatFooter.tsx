@@ -167,7 +167,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
   const handleImageResponse = (response) => {
     if (response.didCancel) return;
     if (response.errorCode) {
-      console.log("ImagePicker Error:", response.errorMessage);
+      ;
       toast.show(
         "Failed to access camera or gallery. Please check permissions.",
         { type: "danger" },
@@ -186,7 +186,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
   const handleVideoResponse = (response) => {
     if (response.didCancel) return;
     if (response.errorCode) {
-      console.log("ImagePicker Error:", response.errorMessage);
+      ;
       toast.show("Failed to access videos. Please check permissions.", {
         type: "danger",
       });
@@ -263,7 +263,7 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
       const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL.replace(/\/$/, "");
       const fileUrl = `${baseUrl}/${uploadedPath.replace(/^\/+/, "")}`;
 
-      console.log("Uploaded file URL:", fileUrl);
+      ;
 
       if (fileType === "video") {
         setUploadedVideos((prev) => ({
@@ -420,10 +420,6 @@ const ChatFooter = ({ sendMessage, receiverID, onAttachPress }) => {
         onSuccess={({ amount, result }) => {
           if (!amount || amount <= 0) {
             toast.show("Enter a valid coin amount", { type: "danger" });
-            return;
-          }
-          if (totalCoins < amount) {
-            toast.show("Insufficient coins to send", { type: "danger" });
             return;
           }
 

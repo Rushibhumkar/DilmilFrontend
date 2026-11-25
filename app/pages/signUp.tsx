@@ -176,11 +176,11 @@ export default function SignUpScreen() {
           }
         })
         .catch((error) => {
-          console.log(error.response.data); // server ka error message
-          console.log(error.response.status);
-          console.log(error.config);
+          ; // server ka error message
+          ;
+          ;
           if (error.response.data.msg) {
-            console.log("errorsignup", error);
+            ;
             toast.show(`❌ ${error.response.data.msg}`, {
               type: "danger",
               placement: "top",
@@ -199,7 +199,7 @@ export default function SignUpScreen() {
           setIsValidating(false);
         });
     } catch (err) {
-      console.log("Error:", err);
+      ;
     }
     setIsValidating(false);
     setLoading(false);
@@ -236,7 +236,7 @@ export default function SignUpScreen() {
         toast.show(`❌ Login Failed!`, { type: "danger", placement: "top" });
       }
     } catch (error) {
-      console.log(error);
+      ;
     } finally {
       setIsValidating(false);
     }

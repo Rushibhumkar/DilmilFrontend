@@ -105,7 +105,7 @@ const NewChatScreen = () => {
   };
 
   const getProfileImageSource = (follower) => {
-    console.log("Follower data:", follower.profilePic);
+    ;
     if (!follower.profilePic || follower.profilePic === "") {
       return follower.userGender === "1" 
         ? require("../../assets/images/profile-female.jpg")
@@ -138,7 +138,7 @@ const createNewChat = async (createdBy, chatWith) => {
     }
     throw new Error(response.data.message || "Failed to create chat");
   } catch (error) {
-    console.log("Error creating chat:", error);
+    ;
     if (error.response?.data?.data) {
       return error.response.data.data[0];
     }
@@ -147,7 +147,7 @@ const createNewChat = async (createdBy, chatWith) => {
 };
 
 const startNewChat = async (follower) => {
-  console.log("Starting chat with:", follower);
+  ;
   
   try {
     setLoadingFollowers(prev => ({ ...prev, [follower.userID]: true }));
@@ -187,7 +187,7 @@ const renderItem = ({ item }) => (
         source={item.profileImageSource}
         style={styles.avatar}
         onError={(e) => {
-          console.log("Image load error:", e.nativeEvent.error);
+          ;
           item.profileImageSource = require("../../assets/images/profile.jpg");
           setFollowers([...followers]);
         }}

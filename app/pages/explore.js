@@ -159,7 +159,7 @@ export default function ExploreScreen() {
 
       setSuggestedUsers(filtered);
     } catch (error) {
-      console.log("Suggested user fetch error:", error);
+      ;
     } finally {
       setIsSuggestionsLoading(false);
     }

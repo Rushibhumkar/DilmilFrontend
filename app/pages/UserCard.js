@@ -1,3 +1,4 @@
+import { ensureCallPermissions } from "../utils/callPermissions";
 import React, { useState, useEffect, useRef, useCallback, use } from "react";
 import {
   View,
@@ -44,6 +45,7 @@ const UserCard = () => {
   const [page, setPage] = useState(1);
   const [hasMoreUsers, setHasMoreUsers] = useState(true);
   const [enableButton, setEnableButton] = useState(false);
+  const [deckHeight, setDeckHeight] = useState(0);
 
   // Animation refs
   const position = useRef(new Animated.ValueXY()).current;
@@ -120,11 +122,11 @@ const UserCard = () => {
 
 
   useEffect(() => {
-    console.log("\n\nUpdate\n\n");
+    ;
 
     socket?.on("status-received", (data) => {
-      console.log("status-received data2", data, "currentUser.userID", currentUser?.userID);
-      console.log("currentUser", currentUser.userID);
+      ;
+      ;
 
       if (data.onlineStatus == 1) {
         setEnableButton(true);
@@ -134,8 +136,8 @@ const UserCard = () => {
     }, []);
 
     socket?.on("userOnline", (data) => {
-      console.log("userOnline data", data, "currentUser.userID", currentUser?.userID);
-      console.log("currentUser", currentUser.userID);
+      ;
+      ;
 
       if (data.onlineStatus == 1) {
         setEnableButton(true);
@@ -151,7 +153,7 @@ const UserCard = () => {
   }, [socket, currentUser]);
 
   const fetchUsers = async (loadMore = false, initialLoad = false) => {
-    console.log((!hasMoreUsers && loadMore), initialLoad);
+    ;
     if (initialLoad || !loadMore) { setPage(1); } else if ((!hasMoreUsers && loadMore)) return;
 
     try {
@@ -218,8 +220,11 @@ const UserCard = () => {
   }, []);
 
   const handleVideoCall = async () => {
+    if (!(await ensureCallPermissions())) return;
     if (!currentUser || !loggedInUser) {
-      toast.show("Cannot initiate call - user data missing", { type: "danger" });
+      toast.show("Cannot initiate call - user data missing", {
+        type: "danger",
+      });
       return;
     }
 
@@ -230,9 +235,9 @@ const UserCard = () => {
         {
           chatType: "private",
           createdBy: loggedInUser.userID,
-          chatWith: currentUser.userID
+          chatWith: currentUser.userID,
         },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
 
       // Extract chat ID from response (works for both new and existing chats)
@@ -253,7 +258,7 @@ const UserCard = () => {
           to_: currentUser.userID,
           chatID: chatData.chatID,
           isCaller: true,
-          status_: 'calling'
+          status_: "calling",
         },
       });
 
@@ -263,10 +268,9 @@ const UserCard = () => {
           callerId: loggedInUser.userID,
           receiverId: currentUser.userID,
           chatId: chatData.chatID,
-          callType: 'video'
+          callType: "video",
         });
       }
-
     } catch (error) {
       toast.show("Failed to start video call", { type: "danger" });
 
@@ -281,7 +285,7 @@ const UserCard = () => {
             to_: currentUser.userID,
             chatID: existingChat.chatID,
             isCaller: true,
-            status_: 'calling'
+            status_: "calling",
           },
         });
       }
@@ -308,9 +312,9 @@ const UserCard = () => {
       } else if (err.response.msg) {
         toast.show(err.response.msg, { type: "danger" });
       } else if (err.response) {
-        console.log(err.response);
+        ;
       } else {
-        console.log("error", err);
+        ;
       }
       // console.error("Follow error:", err.response);
       // toast.show("Failed to follow user", { type: "danger" });
@@ -354,7 +358,7 @@ const UserCard = () => {
         },
       });
     } catch (error) {
-      console.log("Error creating chat:", error);
+      ;
       if (error.response?.data?.data) {
         router.push({
           pathname: "/ChatsScreen",
@@ -386,7 +390,7 @@ const UserCard = () => {
 
     const newIndex = currentIndex + 1;
     if (newIndex >= users.length) {
-      console.log("End of users");
+      ;
 
       // Load more users if we're at the end
       if (hasMoreUsers) {
@@ -395,7 +399,7 @@ const UserCard = () => {
       return;
     }
 
-    console.log("Current Index & Total Users", currentIndex, newIndex);
+    ;
     setCurrentIndex(newIndex);
     setCurrentUser(users[newIndex]);
     if (!isConnected) {
@@ -411,7 +415,7 @@ const UserCard = () => {
     let endTime = new Date().getTime();
     // total Time in ms
     let totalTime = endTime - startTime;
-    console.log("totalTime", totalTime);
+    ;
   }, [currentIndex, users, hasMoreUsers, position]);
 
 
@@ -460,13 +464,12 @@ const UserCard = () => {
             />
           </View>
 
-          <View style={styles.infoContainer}>
+          <ScrollView style={{ flex: 1 }} nestedScrollEnabled contentContainerStyle={[styles.infoContainer, { paddingBottom: 12, flexGrow: 1 }]}>
             <View>
               <View style={styles.nameContainer}>
                 <Text
                   style={styles.name}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
+
                 >
                   {currentUser.userFirstName} {currentUser.userSurname}
                 </Text>
@@ -474,7 +477,7 @@ const UserCard = () => {
                   <View style={styles.genderBadge}>
                     <Ionicons
                       name={
-                        currentUser.userGender.toLowerCase() === "female"
+                        currentUser.userGender.toString().toLowerCase() === "female"
                           ? "female"
                           : "male"
                       }
@@ -489,8 +492,7 @@ const UserCard = () => {
                 <View style={styles.bioContainer}>
                   <Text
                     style={styles.bio}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
+
                   >
                     {currentUser.userBio}
                   </Text>
@@ -518,12 +520,13 @@ const UserCard = () => {
                 </View>
               </View>
             </View>
-          </View>
+            {currentIndex === users.length - 1 && <EndOfList onRefresh={onRefresh} />}
+          </ScrollView>
 
           <View style={styles.buttonsContainer}>
             <TouchableOpacity
               style={[styles.button, styles.videoButton]}
-              onPress={enableButton ? handleVideoCall : () => toast.show("User is offline", { type: "danger" })}
+              onPress={handleVideoCall}
             >
               <Ionicons name="videocam" size={24} color="#fff" />
               <View style={{ ...styles.chatBadge, backgroundColor: enableButton ? '#4CAF50' : '#E74C3C' }} />
@@ -595,20 +598,19 @@ const UserCard = () => {
             />
           </View>
 
-          <View style={styles.infoContainer}>
+          <ScrollView style={{ flex: 1 }} nestedScrollEnabled contentContainerStyle={[styles.infoContainer, { paddingBottom: 12, flexGrow: 1 }]}>
             <View>
               <View style={styles.nameContainer}>
                 <Text
                   style={styles.name}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
+
                 >
                   {user.userFirstName} {user.userSurname}
                 </Text>
                 {user.userGender && (
                   <View style={styles.genderBadge}>
                     <Ionicons
-                      name={user.userGender.toLowerCase() === "female" ? "female" : "male"}
+                      name={user.userGender.toString().toLowerCase() === "female" ? "female" : "male"}
                       size={16}
                       color="#fff"
                     />
@@ -620,8 +622,7 @@ const UserCard = () => {
                 <View style={styles.bioContainer}>
                   <Text
                     style={styles.bio}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
+
                   >
                     {user.userBio}
                   </Text>
@@ -648,7 +649,7 @@ const UserCard = () => {
                 <Text style={styles.statLabel}>Following</Text>
               </View>
             </View>
-          </View>
+          </ScrollView>
 
           <View style={[styles.buttonsContainer, { opacity: 0.9 }]}>
             <TouchableOpacity style={[styles.button, styles.videoButton, { backgroundColor: "#f2f2f2" }]}>
@@ -694,6 +695,8 @@ const UserCard = () => {
       ) :
         <ScrollView
           ref={scrollViewRef}
+          style={{ flex: 1, marginBottom: 84 }}
+          onLayout={({ nativeEvent }) => setDeckHeight(nativeEvent.layout.height)}
           contentContainerStyle={styles.scrollContainer}
           refreshControl={
             <RefreshControl
@@ -705,7 +708,7 @@ const UserCard = () => {
           }
           scrollEnabled={false}
         >
-          <View style={styles.container}>
+          <View style={[styles.container, { height: deckHeight || 440 }]}>
             {users.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <Ionicons name="people-outline" size={64} color="#ccc" />
@@ -728,9 +731,7 @@ const UserCard = () => {
 
                 {renderCard()}
 
-                {currentIndex == users.length - 1 && (
-                  EndOfList({ onRefresh })
-                )}
+
               </>
             )}
           </View>
@@ -778,7 +779,7 @@ const styles = StyleSheet.create({
   },
  card: {
   width: width * 0.9,
-  height: "85%",
+  height: "94%",
   backgroundColor: "#FFFFFF",
   borderRadius: 24,
   shadowColor: "#000",
@@ -792,7 +793,7 @@ const styles = StyleSheet.create({
 },
 nextCard: {
   width: width * 0.9,
-  height: "85%",
+  height: "94%",
   backgroundColor: "#FFFFFF",
   borderRadius: 24,
   shadowColor: "#000",
@@ -808,7 +809,7 @@ nextCard: {
     flex: 1,
   },
   profileImageContainer: {
-    height: '55%',
+    height: '38%',
     width: '100%',
     position: 'relative',
   },
@@ -833,7 +834,6 @@ profileImage: {
   },
   infoContainer: {
     padding: 20,
-    flex: 1,
     justifyContent: "space-between",
   },
   nameContainer: {

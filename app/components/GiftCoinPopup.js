@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -15,22 +15,27 @@ import { sendCoins } from "../api/coinApi";
 import { useQueryClient } from "@tanstack/react-query";
 import { themeColors } from "../const/color";
 
-const GiftCoinPopup = ({ visible, onClose, receiverId, onSuccess, onSend }) => {
+const GiftCoinPopup = ({ visible, onClose, receiverId, onSuccess = undefined, onSend = undefined }) => {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
   const [selectedAmount, setSelectedAmount] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [sendError, setSendError] = useState("");
+  const sending = useRef(false);
   const toast = useToast();
   const coinOptions = [3, 5, 10, 20, 30, 50];
 
   useEffect(() => {
     if (visible) {
       setSelectedAmount(null);
+      setSendError("");
     }
   }, [visible]);
 
   const handleSend = async () => {
-    if (!selectedAmount) return;
+    if (!selectedAmount || sending.current) return;
+    sending.current = true;
+    setSendError("");
 
     try {
       setLoading(true);
@@ -56,34 +61,43 @@ const GiftCoinPopup = ({ visible, onClose, receiverId, onSuccess, onSend }) => {
       const result = await sendCoins(payload);
 
       if (result?.status) {
-        toast.show("Coins sent successfully!", { type: "success" });
+        toast.show("Roses sent successfully!", { type: "success" });
         dispatch(updateFromTransaction(result));
         dispatch(requestRefresh());
         queryClient.invalidateQueries({ queryKey: ["user-total-coins"] });
 
-        // ✅ Call parent callback
-        if (typeof onSuccess === "function") {
-          onSuccess({ amount: selectedAmount, result });
-        }
-
-        // ✅ Call onSend if provided
-        if (typeof onSend === "function") {
-          onSend({ amount: selectedAmount, result });
+        try {
+          if (typeof onSuccess === "function") await onSuccess({ amount: selectedAmount, result });
+          if (typeof onSend === "function") await onSend({ amount: selectedAmount, result });
+        } catch {
+          toast.show("Gift sent, but the chat could not update. Please refresh the chat.", { type: "warning" });
         }
 
         onClose();
       } else {
-        toast.show(result?.msg || "Failed to send coins", { type: "danger" });
+        setSendError(result?.msg || "Unable to send this gift.");
       }
     } catch (error) {
-      toast.show(error?.message || "Error sending coins", { type: "danger" });
+      const message = error?.message || "Unable to send this gift.";
+      setSendError(message);
+      // A rejected balance check is shown in the UI, not as a developer error.
+      const insufficientBalance = error?.status === 400 && error?.code === "INSUFFICIENT_BALANCE";
+      if (!insufficientBalance) {
+        console.error("Gift request failed", {
+          status: error?.status,
+          code: error?.code,
+          endpoint: error?.endpoint,
+          transportReason: error?.transportReason,
+        });
+      }
     } finally {
       setLoading(false);
+      sending.current = false;
     }
   };
 
   return (
-    <Modal transparent visible={visible} animationType="fade">
+    <Modal transparent visible={visible} animationType="fade" onRequestClose={() => { if (!loading) onClose(); }}>
       <View style={styles.overlay}>
         <View style={styles.popupContainer}>
           <Text style={styles.title}>Send Gift Coins</Text>
@@ -104,8 +118,9 @@ const GiftCoinPopup = ({ visible, onClose, receiverId, onSuccess, onSend }) => {
             ))}
           </View>
 
+          {sendError ? <Text accessibilityRole="alert" style={{ color: "#b42318", marginBottom: 12 }}>{sendError}</Text> : null}
           <View style={styles.buttonContainer}>
-            <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+            <TouchableOpacity style={styles.cancelButton} disabled={loading} onPress={onClose}>
               <Text style={[styles.buttonText,{color:themeColors.color2}]}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity

@@ -1,3 +1,4 @@
+import { ensureCallPermissions } from "../utils/callPermissions";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   View,
@@ -96,7 +97,7 @@ export default function ChatsScreen() {
           });
         }
       } catch (err) {
-        console.log("Error loading user:", err);
+        ;
       }
     })();
   }, [socket, params.receiverID]);
@@ -551,7 +552,8 @@ export default function ChatsScreen() {
   );
 
   const handleBackPress = () => router.back();
-  const handleVideoCall = () => {
+  const handleVideoCall = async () => {
+    if (!(await ensureCallPermissions())) return;
     router.push({
       pathname: "../pages/WebRTCComponent",
       params: {

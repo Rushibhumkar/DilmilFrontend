@@ -17,7 +17,7 @@ const ChatListItem = ({ item, isConnected, BASE_URL, setNewNotification }) => {
         const parsedUser = JSON.parse(storedUser);
         setUser(parsedUser);
       } catch (error) {
-        console.log("Error loading user:", error);
+        ;
       }
     };
     getUser();
@@ -71,7 +71,7 @@ const ChatListItem = ({ item, isConnected, BASE_URL, setNewNotification }) => {
             await new Promise((resolve) => setTimeout(resolve, 500));
           }
         } catch (err) {
-          console.log("Error marking messages as read:", err);
+          ;
         }
         router.push({
           pathname: "../pages/ChatsScreen",

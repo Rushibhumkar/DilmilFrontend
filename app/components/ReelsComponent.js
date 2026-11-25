@@ -91,7 +91,7 @@ export default function ReelsComponent(props) {
 
       setDatabase((prev) => [...prev, ...fetchedReels]);
     } catch (error) {
-      console.log(error);
+      ;
     }
   };
 
@@ -104,7 +104,7 @@ export default function ReelsComponent(props) {
       setPageNumber((prev) => prev + 1);
       await fetchReels({ pageNumber: pageNumber + 1 });
     } else {
-      console.log("No more reels");
+      ;
     }
   };
 
@@ -249,7 +249,7 @@ export default function ReelsComponent(props) {
         setCommentUserFirstName(lastJson?.userFirstName || "");
         setCommentUserID(lastJson?.userID || "");
       } catch (error) {
-        console.log("Error fetching comments:", error);
+        ;
       }
 
       setIsCommentLoaded(true);
@@ -276,7 +276,7 @@ export default function ReelsComponent(props) {
           );
           
           // Update with actual server response if needed
-          console.log("Like successful:", response.data);
+          ;
         } catch (error) {
           console.error("Like error:", error.response?.data || error.message);
           // Revert optimistic update if failed
@@ -301,7 +301,7 @@ export default function ReelsComponent(props) {
             }
           );
           
-          console.log("Dislike successful:", response.data);
+          ;
         } catch (error) {
           console.error("Dislike error:", error.response?.data || error.message);
           // Revert optimistic update if failed
@@ -311,7 +311,7 @@ export default function ReelsComponent(props) {
       };
 
     const deleteReel = async () => {
-      console.log("Clicked Delete");
+      ;
 
       try {
         await axios.delete(
@@ -321,7 +321,7 @@ export default function ReelsComponent(props) {
         Alert.alert("Deleted Successfully", "Your Post Deleted Successfully");
         router.replace("../pages/profile");
       } catch (error) {
-        console.log("Cannot delete the reel => ", error);
+        ;
       }
     };
 
@@ -390,7 +390,7 @@ export default function ReelsComponent(props) {
         setVideoComments((prev) => [newComment, ...prev]);
         setNewComment("");
       } catch (error) {
-        console.log("Cannot comment the reel => ", error);
+        ;
       }
     };
 
@@ -418,12 +418,12 @@ export default function ReelsComponent(props) {
             prev.filter((comment) => comment.commentId !== commentId)
           );
         } else {
-          console.log("Failed to delete comment:", response.data.msg);
+          ;
         }
         setDeleteCommentID(null);
       } catch (error) {
         setDeleteCommentID(null);
-        console.log("Error deleting comments:", error);
+        ;
       }
     };
 
@@ -432,7 +432,7 @@ export default function ReelsComponent(props) {
         await showFetchedComments({ pageNumber: pageNumber + 1 });
         setPageNumber((prev) => prev + 1);
       } else {
-        console.log("No further comments");
+        ;
         //setIsCommentLoaded(false);
       }
     };
@@ -449,7 +449,7 @@ export default function ReelsComponent(props) {
           await video.current?.playAsync();
         }
       } catch (error) {
-        console.log("Error toggling video", error);
+        ;
       }
     };
     const videoUrl = useMemo(() => {

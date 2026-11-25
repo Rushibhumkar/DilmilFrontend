@@ -40,12 +40,12 @@ import { myConsole } from "../utils/myConsole";
 import { LinearGradient } from "expo-linear-gradient";
 import { themeColors } from "../const/color";
 const BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL || "https://api-dating-app.iceweb.in";
+  process.env.EXPO_PUBLIC_API_BASE_URL;
 const MAX_CACHE_FILES = 2;
 
 // , currentUserID, currentUser
 const ReelItem = React.memo(
-  ({ item, shouldPlay, currentIndex, index, currentUser, isLastItem }: any) => {
+  ({ item, shouldPlay, currentIndex, index, currentUser, isMuted = false, onToggleMute }: any) => {
     const REELS_CACHE_DIR = FileSystem.cacheDirectory + "reels/";
     const router = useRouter();
     const pathname = usePathname();
@@ -122,16 +122,11 @@ const ReelItem = React.memo(
       }
     };
 
-    const handleSendCoin = async (amount) => {
-      if (totalCoins < amount) {
-        toast.show("Insufficient coins to send", { type: "danger" });
-        return;
-      }
+    const handleSendCoin = async (amount, txId) => {
       try {
         // Step 1: Ensure chat exists
         let chatID = activeChatID;
         if (!chatID) {
-          console.log("⚠️ No active chat, creating one...");
           chatID = await createOrGetChat();
         }
         if (!chatID) {
@@ -139,26 +134,7 @@ const ReelItem = React.memo(
           return;
         }
 
-        // Step 2: Send to coins API
-        try {
-          const res = await axios.post(
-            `${BASE_URL}/api/v1/coins/send-coin`,
-            {
-              senderId: currentUserID,
-              receiverId: item.userID,
-              count: amount,
-            },
-            { headers: { Authorization: `Bearer ${token}` } },
-          );
-          console.log("💰 Coin send response:", res.data);
-        } catch (err) {
-          console.error(
-            "❌ Coin API failed:",
-            err.response?.data || err.message,
-          );
-          return;
-        }
-
+        // The popup has already completed the transfer. Only notify the chat here.
         // Step 3: Emit socket message
         if (!socket || !isConnected) {
           console.error("❌ Socket not connected, cannot emit message");
@@ -169,7 +145,7 @@ const ReelItem = React.memo(
           chatID,
           senderID: currentUserID,
           receiverID: item.userID,
-          message: JSON.stringify({ type: "coin", amount }),
+          message: JSON.stringify({ type: "coin", amount, txId }),
           messageType: "coin",
           timestamp: new Date().toISOString(),
         });
@@ -197,10 +173,10 @@ const ReelItem = React.memo(
           const fileInfo = await FileSystem.getInfoAsync(fileUri);
 
           if (!fileInfo.exists) {
-            console.log("🔽 Waiting For Caching:", filename);
+            ;
             await FileSystem.downloadAsync(remoteUri, fileUri);
           } else {
-            console.log("✅✅ Already cached:", filename);
+            ;
           }
 
           if (!isCancelled) {
@@ -240,34 +216,19 @@ const ReelItem = React.memo(
       };
     }, [videoUrl]);
 
-    // Handle video playback based on current index
+    // Keep adjacent reels loaded; changing the active page only pauses/resumes them.
     useEffect(() => {
-      console.log("currentIndex", currentIndex, "index", index);
+      const video = videoRef.current;
+      if (!video) return;
+      (shouldPlay ? video.playAsync() : video.pauseAsync()).catch(() => {});
+    }, [shouldPlay]);
 
-      if (videoRef.current) {
-        if (currentIndex === index) {
-          videoRef.current.playAsync();
-        } else {
-          videoRef.current.pauseAsync();
-        }
+    useEffect(() => () => {
+      const video = videoRef.current;
+      if (video) {
+        video.pauseAsync().catch(() => {});
+        video.setPositionAsync(0).catch(() => {});
       }
-      return () => {
-        if (videoRef?.current?.unloadAsync) {
-          console.log("Unloading video...");
-
-          videoRef.current.unloadAsync().catch(() => {});
-        }
-      };
-    }, [currentIndex, index]);
-
-    // Cleanup video on unmount or pathname change
-    useEffect(() => {
-      return () => {
-        if (videoRef.current) {
-          videoRef.current.pauseAsync();
-          videoRef.current.setPositionAsync(0);
-        }
-      };
     }, [pathname]);
 
     // Animate overlay based on playback status
@@ -352,7 +313,7 @@ const ReelItem = React.memo(
           });
           setHaveMoreComments(comments[comments.length - 1]?.haveMore || false);
         } catch (err) {
-          console.log("Error fetching comments:", err);
+          ;
         } finally {
           setIsCommentLoaded(true);
         }
@@ -441,7 +402,7 @@ const ReelItem = React.memo(
         await fetchComments(1);
         setNewComment("");
       } catch (err) {
-        console.log("Error commenting:", err);
+        ;
       }
     }, [newComment, currentUserID, item.reelId, getCommentTime]);
 
@@ -499,16 +460,11 @@ const ReelItem = React.memo(
     // Add this function after the deleteComment function:
     const editComment = useCallback(async () => {
       if (!editingCommentId || !editCommentText.trim()) {
-        console.log("❌ Edit comment: Missing ID or text");
+        ;
         return;
       }
 
-      console.log("🔄 Editing comment:", {
-        commentId: editingCommentId,
-        newText: editCommentText.trim(),
-        currentText: videoComments.find((c) => c.commentId === editingCommentId)
-          ?.commentText,
-      });
+      ;
 
       try {
         const response = await axios.put(
@@ -520,7 +476,7 @@ const ReelItem = React.memo(
           { headers: { "Content-Type": "application/json" } },
         );
 
-        console.log("✅ Edit API response:", response.data);
+        ;
 
         if (response.data.status) {
           // Update the comment in the videoComments array
@@ -614,7 +570,7 @@ const ReelItem = React.memo(
         const lastJson = newComments[newComments.length - 1];
         setHaveMoreComments(lastJson?.haveMore || false);
       } catch (error) {
-        console.log("Error fetching comments:", error);
+        ;
       }
 
       setIsCommentLoaded(true);
@@ -628,7 +584,7 @@ const ReelItem = React.memo(
     }, []);
     return (
       <View
-        style={[styles.videoContainer, isLastItem && styles.lastVideoContainer]}
+        style={styles.videoContainer}
       >
         {loading || !videoUrl ? (
           <View style={styles.loader}>
@@ -637,6 +593,7 @@ const ReelItem = React.memo(
         ) : (
           <Pressable onPress={togglePlayback} style={styles.videoContainer}>
             <Video
+              isMuted={isMuted}
               ref={videoRef}
               source={{ uri: localUri }}
               resizeMode="cover"
@@ -672,7 +629,8 @@ const ReelItem = React.memo(
           </Pressable>
         )}
         {/* Overlay icons */}
-        <View style={styles.overlay}>
+        <TouchableOpacity accessibilityRole="switch" accessibilityLabel="Reel sound" accessibilityState={{ checked: !isMuted }} onPress={onToggleMute} style={{ position: "absolute", top: 18, right: 18, zIndex: 10, padding: 12, borderRadius: 24, backgroundColor: "rgba(0,0,0,.45)" }}><Ionicons name={isMuted ? "volume-mute" : "volume-high"} size={24} color="white" /></TouchableOpacity>
+          <View style={styles.overlay}>
           <View style={styles.iconContainer}>
             <Pressable style={styles.iconWrapper} onPress={openShareOptions}>
               <MaterialCommunityIcons
@@ -732,8 +690,8 @@ const ReelItem = React.memo(
                 <GiftCoinPopup
                   visible={showGiftPopup}
                   onClose={() => setShowGiftPopup(false)}
-                  onSend={({ amount }) => {
-                    handleSendCoin(amount);
+                  onSend={({ amount, result }) => {
+                    handleSendCoin(amount, result?.txId);
                     setShowGiftPopup(false);
                   }}
                   receiverId={item.userID}
@@ -1167,7 +1125,7 @@ const ReelItem = React.memo(
   (prev, next) => {
     return (
       prev.item.filepath === next.item.filepath &&
-      prev.shouldPlay === next.shouldPlay
+      prev.shouldPlay === next.shouldPlay && prev.isMuted === next.isMuted
     );
   },
 );
@@ -1184,20 +1142,8 @@ function debounce(fn, delay) {
 export default ReelItem;
 
 const styles = StyleSheet.create({
-  videoContainer: {
-    width,
-    minHeight: height - height * 0.08,
-    maxHeight: height - height * 0.06,
-    height: height,
-    position: "relative",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 0,
-  },
-  lastVideoContainer: {
-    marginBottom: 80,
-    height: height - height * 0.08 - 20,
-  },
+  videoContainer: { flex: 1, width: "100%", position: "relative", justifyContent: "center", alignItems: "center", backgroundColor: "#000" },
+  lastVideoContainer: {},
   video: {
     width: "100%",
     height: "100%",

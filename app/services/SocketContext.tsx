@@ -10,6 +10,10 @@ import React, {
 } from "react";
 import { useSelector } from "react-redux";
 import { io, Socket } from "socket.io-client";
+import { getMessaging, getToken, onTokenRefresh, requestPermission } from "@react-native-firebase/messaging";
+import { AppState, PermissionsAndroid, Platform } from "react-native";
+import { getApp } from "@react-native-firebase/app";
+import { API_AXIOS } from "../api/axiosInstance";
 import { DatabaseService } from "../services/database";
 import { myConsole } from "../utils/myConsole";
 
@@ -18,10 +22,69 @@ const SocketContext = createContext(null);
 export const SocketProvider = ({ children }) => {
   const socketRef = useRef(null);
   const [isConnected, setIsConnected] = useState(false);
-  const [isOnline, setIsOnline] = useState(false);
   const [reload, setReload] = useState(false);
   const [newNotification, setNewNotification] = useState(false);
   const user = useSelector((state) => state.auth.user ?? null);
+
+  useEffect(() => {
+    if (!user?.userID) return;
+    let active = true;
+    let latestToken: string | undefined;
+    let pending = Promise.resolve();
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let retries = 0;
+    const saveToken = (token: string) => {
+      if (!active || !token) return;
+      latestToken = token;
+      clearTimeout(retryTimer);
+      pending = pending.then(async () => {
+        if (!active || latestToken !== token) return;
+        try {
+          await API_AXIOS.post("/users/notification-token", {
+            token,
+            projectId: getApp().options.projectId,
+          });
+          retries = 0;
+        } catch (error) {
+          const status = (error as { response?: { status?: number } })?.response?.status;
+          console.warn("Notification token registration failed:", status ?? "network");
+          if (active && latestToken === token && retries < 3 && (!status || status >= 500)) {
+            retries += 1;
+            retryTimer = setTimeout(() => saveToken(token), 2000 * retries);
+          }
+        }
+      });
+    };
+    const register = async (initial = false) => {
+      try {
+        if (initial && Platform.OS === "ios") await requestPermission(getMessaging(getApp()));
+        if (initial && Platform.OS === "android" && Number(Platform.Version) >= 33) {
+          const permission = PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS;
+          if (!(await PermissionsAndroid.check(permission))) {
+            await PermissionsAndroid.request(permission);
+          }
+        }
+        const token = await getToken(getMessaging(getApp()));
+        saveToken(token);
+      } catch {
+        console.warn("Unable to obtain notification token.");
+      }
+    };
+    void register(true);
+    const unsubscribe = onTokenRefresh(getMessaging(getApp()), saveToken);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        retries = 0;
+        void register();
+      }
+    });
+    return () => {
+      active = false;
+      clearTimeout(retryTimer);
+      unsubscribe();
+      subscription.remove();
+    };
+  }, [user?.userID]);
 
   useCallback(async () => {
     await DatabaseService.initDatabase();
@@ -43,16 +106,13 @@ export const SocketProvider = ({ children }) => {
   // }, []);
 
   useEffect(() => {
-    console.log("Reloaded");
 
     if (!user) {
-      console.log("No user");
       return;
     }
     // myConsole("With user", user);
     // Check if already connected
     if (socketRef.current && socketRef.current.connected) return;
-    console.log("Connecting...");
 
     socketRef.current = io(process.env.EXPO_PUBLIC_API_SOCKET_URL, {
       autoConnect: true,
@@ -86,10 +146,6 @@ export const SocketProvider = ({ children }) => {
         isRead: isRead,
       };
       await DatabaseService.saveChat(updateChat);
-      DatabaseService.saveMessage(data).catch((err) => {
-        console.error("Error saving incoming message to DB:", err);
-      });
-
       await DatabaseService.saveMessage({
         messageID: messageID,
         senderID: senderID,
@@ -102,18 +158,22 @@ export const SocketProvider = ({ children }) => {
         isSent: 1,
       });
       setNewNotification(true);
-      console.log("makingrtrueesocket");
+    });
+    const appStateSubscription = AppState.addEventListener("change", (state) => {
+      if (socketRef.current?.connected) {
+        socketRef.current.emit("set-app-state", { foreground: state === "active" });
+      }
     });
     socketRef.current.on("connect", () => {
+      socketRef.current.emit("set-online", { userID: user.userID, foreground: AppState.currentState !== "background" });
       setIsConnected(true);
-      console.log("Connected to server", user.userID);
     });
     socketRef.current.on("disconnect", () => {
       setIsConnected(false);
-      setIsOnline(false);
     });
 
     return () => {
+      appStateSubscription.remove();
       socketRef.current.off("connect");
       socketRef.current.off("disconnect");
       socketRef.current.off("chatListUpdate");
@@ -121,24 +181,6 @@ export const SocketProvider = ({ children }) => {
       socketRef.current = null;
     };
   }, [user]);
-
-  useEffect(() => {
-    console.log(
-      "Checking online status...",
-      user?.userID,
-      !isOnline,
-      isConnected
-    );
-
-    if (user?.userID && !isOnline && isConnected) {
-      // Set online status
-      console.log("Emmiting Online with User ID:", user.userID);
-      socketRef.current.emit("set-online", { userID: user.userID });
-      setIsOnline(true);
-    } else {
-      setIsOnline(false);
-    }
-  }, [user, isConnected]);
 
   return (
     <SocketContext.Provider

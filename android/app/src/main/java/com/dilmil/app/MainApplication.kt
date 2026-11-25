@@ -1,5 +1,11 @@
 package com.dilmil.app
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.Build
 import android.app.Application
 import android.content.res.Configuration
 
@@ -42,6 +48,17 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val channel = NotificationChannel("incoming_calls", "Incoming calls", NotificationManager.IMPORTANCE_HIGH)
+      channel.description = "Incoming Dilmil video calls"
+      channel.enableVibration(true)
+      channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+      channel.setSound(
+        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build()
+      )
+      getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
     SoLoader.init(this, OpenSourceMergedSoMapping)
     if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
       // If you opted-in for the New Architecture, we load the native entry point for this app.

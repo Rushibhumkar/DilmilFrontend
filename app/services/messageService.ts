@@ -135,7 +135,7 @@ export const MessageService = {
 
       return { success: true, error: null };
     } catch (err) {
-      console.log("Error marking messages as read:", err?.message);
+      console.error("Error marking messages as read:", err?.message);
       // local DB already updated; caller may choose to retry server later
       return { success: false, error: err?.message || "Unknown error" };
     }
