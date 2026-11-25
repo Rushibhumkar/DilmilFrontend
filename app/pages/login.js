@@ -19,7 +19,6 @@ import {
   StatusBar,
 } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import axios from "axios";
 import { LinearGradient } from "expo-linear-gradient";
 import FontistoIcons from "react-native-vector-icons/Fontisto";
 import { ActivityIndicator } from "react-native-paper";
@@ -52,6 +51,7 @@ export default function LoginScreen() {
 
   const validateLogin = async () => {
     setIsValidating(true);
+    setError("");
     Keyboard.dismiss();
 
     if (!email.includes("@")) {
@@ -73,54 +73,59 @@ export default function LoginScreen() {
   };
 
   const login_ = async (userEmail, userPassword) => {
-    let data = JSON.stringify({
-      userEmail: userEmail,
-      userPassword: userPassword,
-    });
-
-    await axios
-      .post(
-        `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/users/login`,
-        data,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
-      )
-      .then(async function (response) {
-        if (response?.data?.status === true) {
-          const user = response.data.data.UserData;
-
-          await storeData("Authenticated", "true");
-          await storeData("accessToken", response.data.data.accessToken);
-          await storeData(
-            "refreshToken",
-            JSON.stringify(response.data.data.refreshToken),
-          );
-          await storeData("User", JSON.stringify(user));
-
-          dispatch(login(user));
-
-          setTimeout(() => {
-            setReload((prev) => !prev);
-            router.replace("./home");
-          }, 500);
-        }
-        setIsValidating(false);
-      })
-      .catch(function (error) {
-        const message =
-          error.response?.data?.msg || error.response?.data?.message;
-        console.error("Login request failed", {
-          status: error.response?.status,
-          message: message || error.message,
-        });
-        setError(
-          message || "Unable to sign in. Check your connection and try again.",
-        );
-        setIsValidating(false);
+    try {
+      const response = await API_AXIOS.post("/users/login", {
+        userEmail,
+        userPassword,
       });
+
+      if (response?.data?.status !== true) {
+        const message =
+          response?.data?.msg ||
+          response?.data?.message ||
+          "Login failed. Please check your details and try again.";
+        console.warn("Login rejected", {
+          status: response?.status,
+          message,
+        });
+        setError(message);
+        return;
+      }
+
+      const user = response.data?.data?.UserData;
+      const accessToken = response.data?.data?.accessToken;
+      if (!user || !accessToken) {
+        throw new Error("The server returned an incomplete login response.");
+      }
+
+      await storeData("Authenticated", "true");
+      await storeData("accessToken", accessToken);
+      await storeData(
+        "refreshToken",
+        JSON.stringify(response.data.data.refreshToken),
+      );
+      await storeData("User", JSON.stringify(user));
+
+      dispatch(login(user));
+
+      setTimeout(() => {
+        setReload((prev) => !prev);
+        router.replace("./home");
+      }, 500);
+    } catch (error) {
+      const message =
+        error.response?.data?.msg ||
+        error.response?.data?.message ||
+        error.message ||
+        "Unable to sign in. Check your connection and try again.";
+      console.error("Login request failed", {
+        status: error.response?.status,
+        message,
+      });
+      setError(message);
+    } finally {
+      setIsValidating(false);
+    }
   };
 
   return (
