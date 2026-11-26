@@ -22,7 +22,6 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import FontistoIcons from "react-native-vector-icons/Fontisto";
 import { ActivityIndicator } from "react-native-paper";
-import GoogleLogin from "../components/GoogleLogin";
 import { useSocket } from "../services/SocketContext";
 import { API_AXIOS } from "../api/axiosInstance";
 import { color, themeColors } from "../const/color";
@@ -278,18 +277,6 @@ export default function LoginScreen() {
                   <Text style={styles.forgotText}>Forgot Password?</Text>
                 </TouchableOpacity>
 
-                {/* Divider */}
-                <View style={styles.dividerContainer}>
-                  <View style={styles.dividerLine} />
-                  <Text style={styles.dividerText}>or</Text>
-                  <View style={styles.dividerLine} />
-                </View>
-
-                {/* Social Login Buttons */}
-                <View style={styles.socialContainer}>
-                  <GoogleLogin />
-                </View>
-
                 {/* Sign Up Link */}
                 <View style={styles.signUpContainer}>
                   <Text style={styles.signUpText}>Don't have an account? </Text>
@@ -449,27 +436,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: themeColors.color1,
     fontWeight: "500",
-  },
-  dividerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 8,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "#ddd",
-  },
-  dividerText: {
-    marginHorizontal: 12,
-    fontSize: 14,
-    color: "#888",
-    fontWeight: "500",
-  },
-  socialContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginBottom: 8,
   },
   signUpContainer: {
     flexDirection: "row",

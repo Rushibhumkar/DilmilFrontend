@@ -103,8 +103,8 @@ android {
         applicationId 'com.dilmil.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 18
-        versionName "1.1.7"
+        versionCode 19
+        versionName "1.1.8"
     }
     signingConfigs {
         debug {
