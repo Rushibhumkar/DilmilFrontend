@@ -2,7 +2,7 @@
   "expo": {
     "name": "Dilmil",
     "slug": "Dilmil",
-    "version": "1.1.8",
+    "version": "1.1.9",
     "orientation": "portrait",
     "icon": "./assets/images/adaptive-icon.png",
     "scheme": "datingapp",
@@ -15,6 +15,7 @@
     },
     "android": {
       "package": "com.dilmil.app",
+      "versionCode": 20,
       "googleServicesFile": "./google-services.json",
       "config": {
         "googleSignIn": {

@@ -31,6 +31,7 @@ import { useUserTotalFollowers } from "../api/followersApi";
 import { useToast } from "react-native-toast-notifications";
 import { myConsole } from "../utils/myConsole";
 import { LinearGradient } from "expo-linear-gradient";
+import Constants from "expo-constants";
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -428,6 +429,12 @@ export default function Header({ isTransparent = false }) {
             Logout
           </Text>
         </TouchableOpacity>
+
+        <View style={styles.versionFooter} pointerEvents="none">
+          <Text style={styles.versionText}>
+            {String(Constants.expoConfig?.android?.versionCode ?? "")} ({String(Constants.expoConfig?.version ?? "")})
+          </Text>
+        </View>
       </Animated.View>
 
       {/* Notification Panel */}
@@ -604,6 +611,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF",
     paddingTop: 60,
     paddingHorizontal: 20,
+    paddingBottom: 52,
     zIndex: 3,
   },
   menuHeader: {
@@ -694,6 +702,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 12,
+  },
+  versionFooter: {
+    position: "absolute",
+    left: 20,
+    right: 20,
+    bottom: Platform.OS === "ios" ? 30 : 20,
+    alignItems: "center",
+  },
+  versionText: {
+    color: "#888",
+    fontSize: 12,
+    fontWeight: "500",
   },
 
   // Notification Panel
